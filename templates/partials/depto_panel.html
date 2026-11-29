@@ -1,0 +1,25 @@
+<div class="depto-header">
+  <div>
+    <h3>{{ resumen_depto.departamento if resumen_depto else depto_slug|replace('_', ' ')|title }}</h3>
+    <p class="muted">
+      {% if resumen_depto %}
+        {{ resumen_depto.municipios_procesados }} municipio(s) procesado(s) en R ·
+        T. Máx prom: <strong>{{ resumen_depto.t_max_promedio_actual }} °C</strong> ·
+        Pico: <strong>{{ resumen_depto.t_max_pico }} °C</strong>
+      {% else %}
+        Sin series procesadas aún para este departamento ({{ munis_catalogo|length }} municipios en catálogo).
+      {% endif %}
+    </p>
+  </div>
+</div>
+
+{% if resumen_depto and resumen_depto.municipios %}
+<div class="muni-pills">
+  {% for m in resumen_depto.municipios %}
+  <button class="pill"
+          onclick="window.cargarSerieMunicipio('{{ m.depto_slug }}', '{{ m.muni_slug }}')">
+    {{ m.municipio }} ({{ m.t_max_actual }} °C)
+  </button>
+  {% endfor %}
+</div>
+{% endif %}

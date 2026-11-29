@@ -1,0 +1,87 @@
+{
+  "generado_en": "2026-11-29T15:10:42",
+  "total_municipios_procesados": 343,
+  "departamentos": [
+    {
+      "depto_slug": "beni",
+      "departamento": "Beni",
+      "municipios_procesados": 20,
+      "t_max_promedio_actual": 32.52,
+      "t_min_promedio_actual": 24.74,
+      "t_max_pico": 34.7,
+      "alerta_predominante": "NORMAL"
+    },
+    {
+      "depto_slug": "chuquisaca",
+      "departamento": "Chuquisaca (Sucre)",
+      "municipios_procesados": 29,
+      "t_max_promedio_actual": 21.96,
+      "t_min_promedio_actual": 13.72,
+      "t_max_pico": 32.5,
+      "alerta_predominante": "NORMAL"
+    },
+    {
+      "depto_slug": "cochabamba",
+      "departamento": "Cochabamba",
+      "municipios_procesados": 48,
+      "t_max_promedio_actual": 20.97,
+      "t_min_promedio_actual": 12.69,
+      "t_max_pico": 35.2,
+      "alerta_predominante": "NORMAL"
+    },
+    {
+      "depto_slug": "la_paz",
+      "departamento": "La Paz",
+      "municipios_procesados": 87,
+      "t_max_promedio_actual": 19.26,
+      "t_min_promedio_actual": 8.71,
+      "t_max_pico": 34.5,
+      "alerta_predominante": "NORMAL"
+    },
+    {
+      "depto_slug": "oruro",
+      "departamento": "Oruro",
+      "municipios_procesados": 35,
+      "t_max_promedio_actual": 19.81,
+      "t_min_promedio_actual": 6.09,
+      "t_max_pico": 24,
+      "alerta_predominante": "NORMAL"
+    },
+    {
+      "depto_slug": "pando",
+      "departamento": "Pando",
+      "municipios_procesados": 15,
+      "t_max_promedio_actual": 33.19,
+      "t_min_promedio_actual": 24.15,
+      "t_max_pico": 34.1,
+      "alerta_predominante": "NORMAL"
+    },
+    {
+      "depto_slug": "potosi",
+      "departamento": "Potosí",
+      "municipios_procesados": 42,
+      "t_max_promedio_actual": 19.58,
+      "t_min_promedio_actual": 7.09,
+      "t_max_pico": 26.6,
+      "alerta_predominante": "NORMAL"
+    },
+    {
+      "depto_slug": "santa_cruz",
+      "departamento": "Santa Cruz",
+      "municipios_procesados": 56,
+      "t_max_promedio_actual": 30.45,
+      "t_min_promedio_actual": 21.53,
+      "t_max_pico": 36.9,
+      "alerta_predominante": "NORMAL"
+    },
+    {
+      "depto_slug": "tarija",
+      "departamento": "Tarija",
+      "municipios_procesados": 11,
+      "t_max_promedio_actual": 24.96,
+      "t_min_promedio_actual": 17.28,
+      "t_max_pico": 33,
+      "alerta_predominante": "NORMAL"
+    }
+  ]
+}

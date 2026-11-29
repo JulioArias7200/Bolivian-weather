@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: bolivia-clima-series-tiempo
+    runtime: python
+    region: oregon
+    plan: free # Cambiar a 0.5c-512mb para producción 24/7
+    rootDir: proyecto
+    buildCommand: pip install --no-cache-dir -r requirements.txt
+    startCommand: >-
+      gunicorn app:app
+      --worker-class gevent
+      --workers 1
+      --worker-connections 200
+      --preload
+      --bind 0.0.0.0:$PORT
+      --graceful-timeout 25
+      --keep-alive 5
+      --access-logfile -
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12"
+      # Descomentar al vincular Render Key Value:
+      # - key: REDIS_URL
+      #   fromService:
+      #     type: keyvalue
+      #     name: clima-cache-kv
+      #     property: connectionString

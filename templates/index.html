@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es" x-data="{ unidad: 'C', capaEnVivo: false, tab: 'meteograma' }">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bolivia Clima — Series de Tiempo y Mapas Reales</title>
+
+  <!-- Leaflet CSS (CDN directo, sin proxy en Flask) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+
+  <!-- HTMX (~14 KB) & Alpine.js (~15 KB) sin build SPA -->
+  <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
+  <script src="https://unpkg.com/alpinejs@3.14.1/dist/cdn.min.js" defer></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/map_dashboard.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/animacion_clima.js') }}" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1>Bolivia Clima · Series de Tiempo</h1>
+        <p class="subtitle">
+          Cartografía propia ({{ catalogo.total_departamentos }} deptos / {{ catalogo.total_municipios }} municipios) · Open-Meteo + R + Flask
+        </p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" @click="unidad = (unidad === 'C' ? 'F' : 'C'); window.actualizarUnidad && window.actualizarUnidad(unidad)">
+        Unidad: °<span x-text="unidad"></span>
+      </button>
+      <button class="btn btn-active" id="btn-toggle-munis" onclick="window.toggleTodosMunicipios && window.toggleTodosMunicipios()">
+        Ver 343 Municipios
+      </button>
+      <button class="btn" :class="{ 'btn-active': capaEnVivo }" @click="capaEnVivo = !capaEnVivo; window.toggleMallaEnVivo && window.toggleMallaEnVivo(capaEnVivo)">
+        Malla Open-Meteo en vivo
+      </button>
+      <button class="btn btn-outline" onclick="window.volverVistaNacional && window.volverVistaNacional()">
+        Vista Nacional (9 Deptos)
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Panel Izquierdo: Mapa Interactivo -->
+    <section class="card map-card">
+      <div class="card-header">
+        <h2>Mapa Territorial de Bolivia</h2>
+        <span class="badge" id="map-breadcrumb">Bolivia (9 Departamentos)</span>
+      </div>
+      <div id="map"></div>
+      <div class="anim-bar">
+        <button class="btn btn-active" id="btn-anim-play">▶ Play Semanal</button>
+        <input type="range" id="anim-slider" min="0" max="55" value="0" />
+        <span class="badge" id="anim-time">Cargando 7 días...</span>
+        <select id="anim-layer" class="btn">
+          <option value="poligonos">Polígonos (343 Municipios)</option>
+          <option value="heatmap">Heatmap Térmico (IDW)</option>
+          <option value="streamlines">Streamlines Viento (u, v)</option>
+          <option value="isolines">Isotermas / Isobaras</option>
+          <option value="lluvia">Nubosidad y Lluvia</option>
+        </select>
+      </div>
+      <div class="legend">
+        <span><i class="swatch normal"></i> Normal</span>
+        <span><i class="swatch amarilla"></i> Alerta Amarilla</span>
+        <span><i class="swatch naranja"></i> Alerta Naranja</span>
+        <span><i class="swatch roja"></i> Alerta Roja</span>
+        <span><i class="swatch sindatos"></i> Sin datos procesados</span>
+      </div>
+    </section>
+
+    <!-- Panel Inferior en Columna: HTMX Depto + KPIs + Gráficos Plotly -->
+    <section class="panel-right" id="detalle-municipio">
+      <!-- Contenedor HTMX -->
+      <div id="depto-panel"
+           class="card"
+           hx-get="/partials/depto-panel/la_paz"
+           hx-trigger="load"
+           hx-swap="innerHTML">
+        <p class="muted">Cargando panel departamental...</p>
+      </div>
+
+      <!-- Tarjetas KPI del Municipio Seleccionado -->
+      <div class="kpi-grid" id="kpi-grid">
+        <div class="kpi">
+          <span class="kpi-label">Municipio activo</span>
+          <strong class="kpi-val" id="kpi-muni">—</strong>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">T. Máx. Actual</span>
+          <strong class="kpi-val" id="kpi-tmax">—</strong>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">T. Mín. Actual</span>
+          <strong class="kpi-val" id="kpi-tmin">—</strong>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Mejor Modelo (R)</span>
+          <strong class="kpi-val" id="kpi-modelo">—</strong>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Nivel de Alerta</span>
+          <strong class="kpi-val" id="kpi-alerta">—</strong>
+        </div>
+      </div>
+
+      <!-- Gráficos de Series de Tiempo (Plotly) -->
+      <div class="card chart-card">
+        <div class="tabs">
+          <button class="tab" :class="{ 'active': tab === 'meteograma' }" @click="tab = 'meteograma'; window.redibujarGrafico && window.redibujarGrafico('meteograma')">Meteograma Semanal</button>
+          <button class="tab" :class="{ 'active': tab === 'pronostico' }" @click="tab = 'pronostico'; window.redibujarGrafico && window.redibujarGrafico('pronostico')">Pronóstico R (7d)</button>
+          <button class="tab" :class="{ 'active': tab === 'historico' }" @click="tab = 'historico'; window.redibujarGrafico && window.redibujarGrafico('historico')">Histórico + Tukey</button>
+          <button class="tab" :class="{ 'active': tab === 'stl' }" @click="tab = 'stl'; window.redibujarGrafico && window.redibujarGrafico('stl')">Descomposición STL</button>
+          <button class="tab" :class="{ 'active': tab === 'modelos' }" @click="tab = 'modelos'; window.redibujarGrafico && window.redibujarGrafico('modelos')">Comparación Modelos</button>
+        </div>
+
+        <div id="plotly-chart" class="chart-box"></div>
+
+        <div x-show="tab === 'modelos'" class="metrics-wrap">
+          <table class="metrics-table" id="metrics-table">
+            <thead>
+              <tr>
+                <th>Modelo</th>
+                <th>RMSE</th>
+                <th>MAE</th>
+                <th>MAPE (%)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# R
+.Rhistory
+.RData
+.RDataTmp
+.Rproj.user/
+Rplots.pdf
+
+# Entorno y sistema operativo
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+
+# Datos crudos masivos / snapshots intermedios (regenerables con scripts)
+# Se mantienen versionados data/geojson/, data/procesado/ y data/animacion/ para despliegue en Render
+data/geojson/_raw/
+data/clima/
+data/*.csv
