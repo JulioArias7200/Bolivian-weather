@@ -1,0 +1,43 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath,amssymb}
+\usepackage{natbib}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{url}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!70!black
+}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\input{secciones_nacional/00_portada}
+
+\tableofcontents
+\newpage
+
+\input{secciones_nacional/01_introduccion_antecedentes}
+\input{secciones_nacional/02_metodologia_datos}
+\input{secciones_nacional/03_modelos_series_tiempo}
+\input{secciones_nacional/04_arquitectura_web_render}
+\input{secciones_nacional/05_resultados_hallazgos}
+\input{secciones_nacional/06_conclusiones_anexos}
+
+\bibliographystyle{apalike}
+\bibliography{secciones/bibliografia}
+
+\end{document}

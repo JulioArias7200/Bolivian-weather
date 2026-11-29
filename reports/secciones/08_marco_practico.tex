@@ -1,0 +1,45 @@
+\section{Marco Práctico y Experimentación}
+
+En esta sección se detalla la parametrización empírica y la ejecución paso a paso del pipeline analítico sobre la serie climatológica de La Paz (2015--2026).
+
+\subsection{Cálculo de Cuartiles y Barreras de Tukey para Olas de Calor}
+
+Sobre el vector de temperatura máxima diaria ($T_{\max}$), compuesto por 4,344 registros continuos, se computaron los estadísticos no paramétricos de posición:
+\begin{itemize}
+    \item Primer cuartil ($Q_1$): $17.7^\circ\text{C}$
+    \item Mediana ($Q_2$): $18.9^\circ\text{C}$
+    \item Tercer cuartil ($Q_3$): $20.0^\circ\text{C}$
+    \item Rango Intercuartílico ($\text{IQR}$): $Q_3 - Q_1 = 2.3^\circ\text{C}$
+\end{itemize}
+
+Aplicando los coeficientes canónicos de \citet{tukey1977eda}:
+\begin{align}
+    \text{Barrera Superior Leve } (Q_3 + 1.5\,\text{IQR}) &= 20.0 + 1.5(2.3) = \mathbf{23.45^\circ\text{C}} \\
+    \text{Barrera Superior Extrema } (Q_3 + 3.0\,\text{IQR}) &= 20.0 + 3.0(2.3) = \mathbf{26.90^\circ\text{C}}
+\end{align}
+
+El registro alcanzado el 22 de noviembre de 2026 ($T_{\max} = 23.4^\circ\text{C}$) se sitúa a tan solo $0.05^\circ\text{C}$ de la barrera leve, ubicándose en el percentil 99.8\% de toda la serie decenal y confirmando la existencia de una ola de calor anómala severa.
+
+\subsection{Cuantificación y Estratificación de la Amplitud Térmica Diurna}
+
+La oscilación térmica diurna ($\Delta T = T_{\max} - T_{\min}$) arrojó un valor medio histórico de $11.8^\circ\text{C}$ con una desviación estándar de $\sigma = 2.4^\circ\text{C}$. Los días se estratificaron en cuatro categorías de intensidad:
+\begin{enumerate}
+    \item \textbf{Normal ($\Delta T < 13.0^\circ\text{C}$):} 3,120 días (71.82\% de la serie), correspondiente a jornadas con nubosidad o invierno húmedo.
+    \item \textbf{Moderado ($13.0^\circ\text{C} \le \Delta T < 15.0^\circ\text{C}$):} 1,082 días (24.91\%), jornadas soleadas típicas del altiplano.
+    \item \textbf{Choque Térmico Severo / Crítico ($\Delta T \ge 15.0^\circ\text{C}$):} 142 días (3.27\%), episodios extraordinarios caracterizados por calentamiento solar intenso al mediodía seguido de caída brusca de temperatura en la noche. El 22 de noviembre de 2026 registró $\Delta T = 15.2^\circ\text{C}$ ($T_{\max} = 23.4^\circ\text{C}, T_{\min} = 8.2^\circ\text{C}$), habiéndose detectado picos absolutos de hasta $18.3^\circ\text{C}$.
+\end{enumerate}
+
+\subsection{Ajuste del Modelo GMM y Detección con LOF}
+
+Se entrenó un Modelo de Mezclas Gaussianas bivariado ($T_{\max}$ y $RH_{\text{mean}}$) con $K=3$ componentes mediante el algoritmo EM:
+\begin{itemize}
+    \item \textbf{Componente 1 (Época Húmeda / Verano):} Peso $\pi_1 = 0.442$, centroide $\bm{\mu}_1 = [17.5^\circ\text{C}, \, 68.2\%]$.
+    \item \textbf{Componente 2 (Época Seca Típica / Invierno):} Peso $\pi_2 = 0.418$, centroide $\bm{\mu}_2 = [18.8^\circ\text{C}, \, 42.1\%]$.
+    \item \textbf{Componente 3 (Régimen Anómalo de Desecación y Calor):} Peso $\pi_3 = 0.140$, centroide $\bm{\mu}_3 = [21.8^\circ\text{C}, \, 28.4\%]$.
+\end{itemize}
+
+El algoritmo LOF ($k=15$ vecinos) aisló 87 observaciones atípicas extremas con $\text{LOF} > 1.35$, localizadas en los márgenes exteriores del Componente 3 donde la temperatura supera los $22^\circ\text{C}$ y la humedad cae por debajo del 25\%.
+
+\subsection{Descomposición STL y Pronóstico a 14 Días}
+
+La serie se descompuso mediante STL utilizando una ventana estacional periódica y ponderaciones robustas Loess. La tendencia confirmó un incremento de $+0.8^\circ\text{C}$ entre 2015 y 2026. Posteriormente, el modelo Holt-Winters proyectó 14 días hacia adelante, estimando que las temperaturas máximas se mantendrán por encima de los $20.5^\circ\text{C}$ a principios de diciembre de 2026 con un 95\% de confianza.

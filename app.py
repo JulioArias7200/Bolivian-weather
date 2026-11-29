@@ -9,6 +9,7 @@ Características:
 - Compresión selectiva (zstd, br, gzip), ProxyFix y apagado limpio SIGTERM.
 """
 
+import csv
 import json
 import logging
 import os
@@ -179,6 +180,99 @@ def api_serie_municipio(depto_slug: str, muni_slug: str):
     if data is None:
         return jsonify({"error": f"Serie no encontrada para {depto_slug}/{muni_slug}."}), 404
     return jsonify(data)
+
+
+@app.route("/api/serie/<depto_slug>/<muni_slug>/rango")
+def api_serie_rango(depto_slug: str, muni_slug: str):
+    """Lee únicamente los CSVs locales del municipio en el rango [inicio, fin]."""
+    inicio = request.args.get("inicio", "2026-01-01")
+    fin = request.args.get("fin", "2026-12-31")
+    try:
+        y_ini = int(inicio[:4])
+        y_fin = int(fin[:4])
+    except ValueError:
+        return jsonify({"error": "Formato de fecha inválido (use YYYY-MM-DD)."}), 400
+
+    muni_dir = DATA_DIR / "clima" / depto_slug / muni_slug
+    registros = []
+    if muni_dir.exists():
+        for anio in range(y_ini, y_fin + 1):
+            csv_path = muni_dir / f"{anio}.csv"
+            if not csv_path.exists():
+                continue
+            with open(csv_path, "r", encoding="utf-8") as f:
+                for row in csv.DictReader(f):
+                    fec = row.get("fecha", "")
+                    if inicio <= fec <= fin:
+                        registros.append(row)
+
+    registros.sort(key=lambda r: r.get("fecha", ""))
+
+    def _f(val):
+        try:
+            return float(val) if val not in (None, "") else None
+        except ValueError:
+            return None
+
+    return jsonify({
+        "depto_slug": depto_slug,
+        "muni_slug": muni_slug,
+        "inicio": inicio,
+        "fin": fin,
+        "sin_datos": len(registros) == 0,
+        "fechas": [r["fecha"] for r in registros],
+        "t_max_c": [_f(r.get("t_max_c")) for r in registros],
+        "t_min_c": [_f(r.get("t_min_c")) for r in registros],
+        "precipitacion_mm": [_f(r.get("precipitacion_mm")) or 0.0 for r in registros],
+        "humedad_relativa_pct": [_f(r.get("humedad_relativa_pct")) for r in registros],
+        "viento_max_kmh": [_f(r.get("viento_max_kmh")) for r in registros],
+    })
+
+
+@app.route("/api/mapa/fecha")
+def api_mapa_fecha():
+    """Retorna el clima local de los 343 municipios para una fecha YYYY-MM-DD."""
+    fecha = request.args.get("fecha", "").strip()
+    if len(fecha) != 10 or not fecha[:4].isdigit():
+        return jsonify({"error": "Parámetro fecha inválido (use YYYY-MM-DD)."}), 400
+
+    cache_key = f"hist:fecha:{fecha}"
+    cached = cache_mget([cache_key])[0]
+    if cached:
+        return app.response_class(cached, mimetype="application/json")
+
+    anio = fecha[:4]
+    catalogo = _leer_json(GEOJSON_DIR / "catalogo_municipios.json") or {"municipios": []}
+    por_muni = {}
+
+    def _f(val):
+        try:
+            return float(val) if val not in (None, "") else None
+        except ValueError:
+            return None
+
+    for m in catalogo.get("municipios", []):
+        key = f"{m['depto_slug']}/{m['muni_slug']}"
+        csv_path = DATA_DIR / "clima" / m["depto_slug"] / m["muni_slug"] / f"{anio}.csv"
+        encontrado = None
+        if csv_path.exists():
+            with open(csv_path, "r", encoding="utf-8") as f:
+                for row in csv.DictReader(f):
+                    if row.get("fecha") == fecha:
+                        encontrado = {
+                            "sin_datos": False,
+                            "t_max": _f(row.get("t_max_c")),
+                            "t_min": _f(row.get("t_min_c")),
+                            "prec": _f(row.get("precipitacion_mm")) or 0.0,
+                            "hum": _f(row.get("humedad_relativa_pct")),
+                            "viento": _f(row.get("viento_max_kmh")),
+                        }
+                        break
+        por_muni[key] = encontrado if encontrado is not None else {"sin_datos": True}
+
+    payload = json.dumps({"fecha": fecha, "municipios": por_muni}, separators=(",", ":"))
+    cache_setex_many([(cache_key, 3600, payload)])
+    return app.response_class(payload, mimetype="application/json")
 
 
 @app.route("/api/geojson/departamentos")

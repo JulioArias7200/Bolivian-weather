@@ -1,0 +1,45 @@
+\section{Metodología}
+
+La metodología de investigación se fundamenta en un diseño experimental, cuantitativo y reproducible, aplicando las fases del estándar CRISP-DM (\textit{Cross-Industry Standard Process for Data Mining}) adaptadas estrictamente al análisis de series temporales climáticas.
+
+\subsection{Fase 1: Comprensión del Dominio Meteorológico Andino}
+
+En esta fase se caracterizaron las particularidades físicas de la cuenca de La Paz (-16.50$^\circ$ S, -68.15$^\circ$ O, altitud 3,600 m s.n.m.):
+\begin{itemize}
+    \item La radiación solar directa intensa y la reducida capa atmosférica favorecen aumentos diurnos rápidos de temperatura en primavera y verano.
+    \item La ausencia de efecto invernadero nuboso en periodos despejados genera pérdidas nocturnas de calor aceleradas por emisión infrarroja.
+    \item La conjunción de temperaturas superiores a $23^\circ\text{C}$ con oscilaciones $\Delta T \ge 15^\circ\text{C}$ y humedades $< 35\%$ configura condiciones críticas de desecación y estrés ambiental.
+\end{itemize}
+
+\subsection{Fase 2: Adquisición y Auditoría de Datos Auténticos}
+
+Se adquirió la serie diaria continua a través de la API científica de Open-Meteo conectada al archivo de reanálisis ERA5 de Copernicus \citep{hersbach2020era5}:
+\begin{itemize}
+    \item \textbf{Ventana Temporal Completa:} 4,344 observaciones diarias desde el 1 de enero de 2015 hasta el 22 de noviembre de 2026.
+    \item \textbf{Variables Extraídas:} Temperatura máxima a 2 metros ($T_{\max}$), temperatura mínima ($T_{\min}$), temperatura media ($T_{\text{mean}}$), precipitación diaria acumulada ($P_{\text{sum}}$) y humedad relativa media ($RH_{\text{mean}}$).
+    \item \textbf{Auditoría de Calidad:} Verificación estricta de continuidad temporal, confirmando 0 registros vacíos o nulos en los 4,344 días.
+\end{itemize}
+
+\subsection{Fase 3: Preparación e Ingeniería de Características}
+
+El flujo de preparación en lenguaje R abarcó:
+\begin{enumerate}
+    \item Creación del atributo de amplitud térmica diurna: $\Delta T_t = T_{\max, t} - T_{\min, t}$.
+    \item Cálculo de fechas y conversión a objeto de serie temporal regular con frecuencia anual $m=365$.
+    \item Normalización $z$-score de las variables climáticas para la modelación multivariada en LOF y GMM, garantizando comparabilidad métrica entre grados Celsius y porcentajes de humedad.
+\end{enumerate}
+
+\subsection{Fase 4: Modelado Analítico de Anomalías}
+
+Se implementaron cinco componentes algorítmicos en R:
+\begin{enumerate}
+    \item \textbf{Filtro de Tukey:} Cálculo de cuartiles empíricos y barreras $Q_3 + 1.5\,\text{IQR}$ y $Q_3 + 3.0\,\text{IQR}$ para aislar olas de calor.
+    \item \textbf{Estratificación de Choque Térmico:} Segmentación de $\Delta T$ en niveles normal, moderado, severo y crítico.
+    \item \textbf{Descomposición STL:} Estimación no paramétrica robusta de la tendencia secular decenal y la curva estacional media.
+    \item \textbf{Pronóstico Predictivo Holt-Winters:} Ajuste de constantes de suavizado y proyección a 14 días con bandas del 80\% y 95\%.
+    \item \textbf{Agrupamiento GMM y LOF:} Ajuste de 3 componentes gaussianas con algoritmo EM y cálculo de aislamiento local LOF ($k=15$).
+\end{enumerate}
+
+\subsection{Fase 5: Validación y Consolidación de Resultados}
+
+Se evaluó la consistencia física de los residuos STL, la plausibilidad de las componentes de la mezcla gaussiana y la convergencia del pronóstico. Las salidas cuantitativas se compilaron en un contrato JSON estandarizado para su consumo web.

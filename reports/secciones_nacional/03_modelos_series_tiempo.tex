@@ -1,0 +1,26 @@
+\section{Modelado de Series de Tiempo en R}
+
+El procesamiento estadístico se ejecuta en R mediante el script \path{procesar_series_departamentos.R} usando los paquetes \texttt{forecast} y \texttt{jsonlite}. Para cada municipio se consolidan cronológicamente todos sus archivos anuales en CSV y se aplican dos niveles de análisis.
+
+\subsection{Descomposición STL y Detección de Anomalías (Tukey)}
+Cuando el municipio cuenta con al menos $24$ meses de registro continuo, la temperatura máxima promedio mensual se descompone mediante el algoritmo STL \citep{cleveland1990stl} en tendencia ($T_t$), estacionalidad anual ($S_t$) y residuo ($R_t$):
+\begin{equation}
+Y_t = T_t + S_t + R_t
+\end{equation}
+Adicionalmente, siguiendo el procedimiento del informe base previo \citep{tukey1977eda}, se calculan el primer cuartil ($Q_1$), el tercer cuartil ($Q_3$) y el rango intercuartílico ($\text{IQR} = Q_3 - Q_1$) de la temperatura máxima diaria para clasificar el nivel de alerta en \textit{Normal}, \textit{Amarilla}, \textit{Naranja} ($\ge Q_3 + 1.5\,\text{IQR}$) o \textit{Roja} ($\ge Q_3 + 3.0\,\text{IQR}$).
+
+\subsection{Comparación de Modelos Predictivos y Pronóstico Semanal}
+Para evaluar objetivamente la capacidad predictiva sobre series mensuales ($m=12$), se realiza una partición cronológica reservando los últimos $12$ meses como conjunto de prueba (\textit{test}) y comparando cuatro modelos:
+\begin{enumerate}
+    \item \textbf{Regresión Lineal (\texttt{lm}):} ajusta una tendencia lineal respecto al índice temporal como línea base de referencia.
+    \item \textbf{Holt-Winters (\texttt{HoltWinters}):} suavizado exponencial triple que modela nivel, tendencia y estacionalidad \citep{holt1957forecasting,winters1960forecasting}.
+    \item \textbf{ETS (\texttt{ets}):} modelos de espacio de estados que seleccionan automáticamente la combinación óptima de error, tendencia y estacionalidad según el criterio AICc.
+    \item \textbf{SARIMA (\texttt{auto.arima}):} extensión estacional de ARIMA $(p,d,q)(P,D,Q)_{12}$ que captura autocorrelación y diferenciación estacional \citep{box2015time}.
+\end{enumerate}
+
+La precisión en el conjunto de prueba se mide mediante la Raíz del Error Cuadrático Medio (\textit{RMSE}), el Error Absoluto Medio (\textit{MAE}) y el Error Porcentual Absoluto Medio (\textit{MAPE}):
+\begin{equation}
+\text{RMSE} = \sqrt{\frac{1}{n}\sum_{t=1}^{n}(y_t - \hat{y}_t)^2}, \qquad
+\text{MAE} = \frac{1}{n}\sum_{t=1}^{n}|y_t - \hat{y}_t|
+\end{equation}
+El modelo con menor \textit{RMSE} es seleccionado automáticamente para reentrenarse con toda la serie y generar el pronóstico anual ($h=12$ meses). De forma complementaria, para todos los municipios (incluidos aquellos que solo disponen de la gestión actual $2026$), se ajusta un modelo \textit{ETS} de frecuencia semanal ($m=7$) sobre los registros diarios recientes para proyectar los próximos \textbf{7 días} de temperatura máxima, temperatura mínima, precipitación, humedad, viento y presión atmosférica con intervalos de confianza al $80\%$ y $95\%$.

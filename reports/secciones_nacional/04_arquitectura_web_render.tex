@@ -1,0 +1,16 @@
+\section{Arquitectura del Sistema Web y Visualización Cartográfica}
+
+Siguiendo un enfoque de diseño desacoplado, el procesamiento estadístico pesado en R se ejecuta de forma previa generando archivos JSON estructurados en \path{proyecto/data/procesado/}, mientras que el servidor web en Python (\textbf{Flask}) se encarga únicamente de leer dichos resultados y servir la interfaz al usuario, lo que permite desplegar la aplicación en plataformas como \textbf{Render} con bajo consumo de memoria.
+
+\subsection{Backend en Python (Flask) y Frontend Ligero}
+El archivo \path{app.py} expone rutas REST para entregar los límites geográficos propios (\path{/api/geojson/departamentos} y \path{/api/geojson/municipios}), el resumen nacional (\path{/api/bolivia/resumen}), la serie individual de cada municipio (\path{/api/serie/<depto>/<muni>}) y la malla horaria semanal (\path{/api/animacion/semanal}). Además, incorpora compresión dinámica (\texttt{Flask-Compress}), control de caché y compatibilidad con \texttt{Gunicorn} (\textit{worker} \texttt{gevent}) mediante el archivo de despliegue \path{render.yaml}.
+
+En la capa visual se evitó el uso de \textit{frameworks} pesados de compilación; en su lugar se combinaron plantillas \textbf{Jinja2}, \textbf{HTMX} (para actualizar el panel departamental sin recargar la página), \textbf{Alpine.js} (para controles reactivos de unidades y pestañas), \textbf{Leaflet} (para los mapas) y \textbf{Plotly.js} (para los gráficos interactivos).
+
+\subsection{Composición de Mapas Realistas, Streamlines y Eficiencia en Render}
+Para ofrecer una lectura meteorológica clara en una sola vista sin sobrecargar el servidor web, todo el renderizado animado se ejecuta en el navegador del cliente usando \textbf{HTML5 Canvas} sobre \textit{Leaflet}, mientras Render entrega una sola vez la malla semanal comprimida:
+\begin{itemize}
+    \item \textbf{Vista Realista Combinada:} dibuja masas nubosas suaves mediante gradientes radiales, halos de precipitación o frío extremo, partículas de viento en movimiento (\textit{Streamlines}) e íconos climáticos sobre las $9$ capitales.
+    \item \textbf{Optimización de \textit{Streamlines} de Viento:} en lugar de recalcular interpolación IDW sobre los $343$ municipios en cada cuadro de animación, el cliente precalcula una grilla vectorial $(u, v)$ de $40\times40$ al cambiar de hora y aplica interpolación bilineal rápida para animar $550$ partículas con estela progresiva (\texttt{destination-in} con retención del $90\%$), manteniendo fluidez visual sin consumo adicional de CPU o ancho de banda en Render.
+    \item \textbf{Modos de Inspección y Sincronización:} permite alternar hacia polígonos municipales coloreados, mapa de calor térmico, isolíneas (\textit{Marching Squares}) y lluvia. Al deslizar la línea de tiempo, se actualizan simultáneamente la ventana emergente (\textit{popup}) del municipio seleccionado, la tarjeta de temperatura y la línea guía del \textit{Meteograma Semanal} en Plotly.
+\end{itemize}

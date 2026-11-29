@@ -1,0 +1,23 @@
+\section{Procedimiento de Datos y Cartografía Propia}
+
+Para garantizar la reproducibilidad del proyecto y evitar fallos si un proveedor cartográfico externo dejara de estar disponible, se diseñó un flujo de preparación de datos dividido en tres etapas.
+
+\subsection{Construcción de la Cartografía Propia}
+Mediante el script \path{construir_cartografia_propia.py} se realizó una única extracción inicial de los límites oficiales del Censo de Población y Vivienda 2024 en sistema geográfico WGS84 (EPSG:4326). Con la biblioteca \textit{Shapely} se validaron todas las geometrías ($334$ polígonos simples y $9$ multipolígonos), se redondearon las coordenadas a 5 decimales para aligerar la carga web y se calculó el punto representativo (centroide interno) de cada municipio. Como resultado se generó una versión propia local almacenada en \path{proyecto/data/geojson/}:
+\begin{itemize}
+    \item \path{bolivia_departamentos.geojson}: polígonos reales de los 9 departamentos.
+    \item \path{bolivia_municipios.geojson}: polígonos reales de los 343 municipios.
+    \item \path{catalogo_municipios.json}: índice maestro con código INE, departamento, municipio y coordenadas $(\text{lat}, \text{lon})$.
+\end{itemize}
+
+\subsection{Descarga Climática por Gestión desde Open-Meteo}
+Reutilizando y ampliando el módulo base \path{descargar_clima_lapaz.py}, se implementó \path{descargar_bolivia_municipios.py}. El script consulta las APIs de Open-Meteo (\textit{Archive ERA5} para años pasados y \textit{Forecast} para días recientes) agrupando coordenadas en lotes para respetar los límites de uso de la API.
+
+La descarga se organiza en orden descendente por gestión (empezando en $2026$ hacia atrás) dentro de una jerarquía de carpetas por región: \path{data/clima/<departamento>/<municipio>/<gestion>.csv}. Cada archivo diario incorpora 11 variables meteorológicas: fecha, temperatura máxima, temperatura mínima, amplitud térmica ($\Delta T$), temperatura aparente máxima, precipitación acumulada, humedad relativa media, velocidad máxima del viento, dirección dominante del viento, presión superficial y nubosidad media. Se completó la descarga de 10--11 años ($2016$--$2026$) en las 9 capitales departamentales y la gestión actual ($2026$) en los 343 municipios.
+
+\subsection{Malla Semanal para Animación Territorial}
+Adicionalmente, el script \path{descargar_malla_animada.py} consulta el pronóstico horario a 7 días en lotes de 50 municipios, muestreando intervalos de 3 horas ($56$ cuadros temporales en total) y transformando la velocidad $V$ y dirección $\theta$ del viento en componentes vectoriales $(u, v)$:
+\begin{equation}
+u = -V \sin\left(\frac{\theta \cdot \pi}{180}\right), \qquad v = -V \cos\left(\frac{\theta \cdot \pi}{180}\right)
+\end{equation}
+Toda esta información se guarda en \path{proyecto/data/animacion/malla_semanal.json} para alimentar las capas dinámicas del mapa.

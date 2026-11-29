@@ -1,0 +1,20 @@
+\section{Introducción y Antecedentes}
+
+El análisis de series de tiempo permite estudiar la evolución cronológica de una variable para identificar patrones como tendencia, estacionalidad, ciclos y variaciones aleatorias, con el fin de proyectar escenarios futuros confiables \citep{box2015time}. En el ámbito meteorológico, contar con pronósticos oportunos y territorialmente desagregados resulta fundamental para la planificación agrícola, la gestión de recursos hídricos y la prevención de eventos extremos como heladas u olas de calor \citep{senamhi2026boletin}.
+
+\subsection{Referencia al Documento Base Previo}
+El presente trabajo toma como antecedente directo el informe técnico previo desarrollado en esta misma asignatura, titulado \textit{``Sistema de Detección de Anomalías Climatológicas (Olas de Calor y Choque Térmico) en La Paz, Bolivia mediante Minería de Datos, Modelos de Densidad Local y Series Temporales''} (alojado en \path{proyecto/reports/secciones/}). En dicho estudio inicial se analizaron $4{,}344$ observaciones diarias continuas de la ciudad de La Paz ($2015$--$2026$) procedentes del reanálisis ERA5 \citep{hersbach2020era5}, aplicando el criterio de Tukey \citep{tukey1977eda}, descomposición STL \citep{cleveland1990stl}, suavizado de Holt-Winters \citep{holt1957forecasting,winters1960forecasting} y modelos multivariados no supervisados (LOF y GMM).
+
+A partir de esa base metodológica y de los lineamientos prácticos vistos en clase (análisis de series de tiempo en R sobre registros históricos de Achachicala en \path{AchachiTemp11.csv}, $1976$--$1991$), se planteó ampliar la solución hacia un \textbf{problema real de cobertura nacional}: pasar de un análisis puntual de una sola ciudad a un sistema web completo capaz de descargar, modelar en R y visualizar en mapas interactivos el comportamiento climático de los \textbf{9 departamentos y 343 municipios de Bolivia}.
+
+\subsection{Objetivos del Proyecto}
+\begin{itemize}
+    \item \textbf{Objetivo General:} Implementar un sistema web ligero y reproducible para el análisis exploratorio, modelado comparativo de series de tiempo en R y visualización cartográfica animada del clima en los 343 municipios de Bolivia.
+    \item \textbf{Objetivos Específicos:}
+    \begin{enumerate}
+        \item Construir una cartografía propia local (9 departamentos y 343 municipios en coordenadas reales) independiente de servicios externos en tiempo de ejecución.
+        \item Automatizar la descarga de datos meteorológicos reales desde Open-Meteo organizados por departamento, municipio y gestión anual.
+        \item Comparar en R cuatro enfoques de predicción (\textit{Regresión Lineal}, \textit{Holt-Winters}, \textit{ETS} y \textit{SARIMA}) mediante \textit{RMSE}, \textit{MAE} y \textit{MAPE}, generando pronósticos semanales y mensuales en JSON.
+        \item Desplegar una interfaz web en Python/Flask preparada para Render con mapas satelitales, capas climáticas animadas y meteogramas sincronizados.
+    \end{enumerate}
+\end{itemize}

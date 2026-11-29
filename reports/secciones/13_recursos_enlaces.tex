@@ -1,0 +1,34 @@
+\section{Recursos, Datos y Enlaces de Acceso}
+
+En cumplimiento de los principios de reproducibilidad científica y datos abiertos, en esta sección se detallan los repositorios geocientíficos auténticos consultados, las directrices de licenciamiento y la estructura del proyecto.
+
+\subsection{Repositorios de Datos Reales Utilizados}
+
+\begin{enumerate}
+    \item \textbf{Reanálisis Climático ERA5 / Copernicus y Open-Meteo API:}
+    \begin{itemize}
+        \item \textit{Institución Proveedora:} Centro Europeo de Previsiones Meteorológicas a Plazo Medio (ECMWF) y consorcio Copernicus Climate Change Service (C3S).
+        \item \textit{Parámetros Espaciotemporales:} Coordenadas de La Paz (-16.50$^\circ$ latitud sur, -68.15$^\circ$ longitud oeste, 3,600 m s.n.m.), observaciones diarias de $T_{\max}, T_{\min}, T_{\text{mean}}$, humedad relativa media y precipitación acumulada.
+        \item \textit{Ventana de Datos:} 01 de enero de 2015 al 22 de noviembre de 2026 (4,344 días continuos sin vacíos).
+        \item \textit{Enlace Oficial:} \url{https://open-meteo.com/en/docs/historical-weather-api}
+        \item \textit{Licencia de Uso:} Creative Commons Attribution 4.0 International (CC-BY 4.0).
+    \end{itemize}
+
+    \item \textbf{Serie Histórica de Achachicala (La Paz, 1976--1995):}
+    \begin{itemize}
+        \item \textit{Institución Proveedora:} Servicio Nacional de Meteorología e Hidrología de Bolivia (SENAMHI).
+        \item \textit{Contenido:} 240 registros mensuales de temperatura media utilizados para la calibración del ciclo estacional andino.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Organización del Código Fuente en el Repositorio}
+
+El ecosistema de código y datos se organiza de la siguiente manera:
+\begin{itemize}
+    \item \texttt{proyecto/data/}: Scripts de descarga (\texttt{descargar\_clima\_lapaz.py}, \texttt{descargar\_clima\_lapaz.R}), dataset crudo \texttt{clima\_lapaz\_historico\_2015\_2026.csv} y contrato compilado \texttt{anomalias\_clima\_bolivia.json}.
+    \item \texttt{proyecto/r\_analytics/}: Script maestro de minería estadística \texttt{procesar\_anomalias.R} que ejecuta STL, Tukey, LOF, GMM y Holt-Winters.
+    \item \texttt{proyecto/app/}: Servidor Flask (\texttt{app.py}), plantillas HTML (\texttt{templates/}), hojas de estilo (\texttt{static/css/}) y JavaScript interactivo (\texttt{static/js/dashboard.js}).
+    \item \texttt{proyecto/outputs/}: Gráficos de alta resolución generados por el motor de R.
+    \item \texttt{proyecto/reports/}: Documentación técnica y académica estructurada según normas APA 7ma edición y compendio bibliográfico.
+    \item \texttt{proyecto/run\_proyecto.bat}: Script de inicio automatizado que ejecuta el pipeline analítico y levanta el servidor web en un solo clic.
+\end{itemize}

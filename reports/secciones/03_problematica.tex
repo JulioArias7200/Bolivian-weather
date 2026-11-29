@@ -1,0 +1,32 @@
+\section{Problemática}
+
+La cuenca metropolitana de La Paz se encuentra expuesta a condiciones ambientales de alta vulnerabilidad frente a las perturbaciones climatológicas extremas. La problemática abordada en esta investigación se estructura en torno a tres fenómenos físicos y metodológicos interconectados.
+
+\subsection{La Ola de Calor Histórica de Noviembre de 2026}
+
+Durante el mes de noviembre de 2026, la ciudad de La Paz experimentó un episodio meteorológico extraordinario. El 22 de noviembre de 2026, los registros termométricos alcanzaron un valor récord de \textbf{$23.4^\circ\text{C}$}. En una urbe andina situada a 3,600 metros sobre el nivel del mar, donde la temperatura máxima media histórica se sitúa en torno a los $18.8^\circ\text{C}$, una marca de $23.4^\circ\text{C}$ representa una anomalía térmica de magnitud crítica. 
+
+Este evento sobrepasó la barrera estadística superior leve calculada a partir de los datos históricos, configurando una ola de calor que altera el equilibrio ecológico de la cuenca, incrementa la evaporación en los embalses de abastecimiento de agua y genera un intenso estrés térmico sobre la población urbana.
+
+\subsection{Oscilación Térmica Diurna Extrema y Desecación Atmosférica}
+
+El microclima de gran altitud de La Paz presenta una particularidad física determinante: la baja densidad del aire y la escasa presión atmosférica impiden la retención del calor tras la puesta del sol. En consecuencia, las jornadas con temperaturas diurnas excepcionalmente elevadas no derivan en noches templadas, sino en un descenso térmico abrupto por enfriamiento radiativo hacia el espacio exterior.
+
+Este gradiente intradiario se cuantifica mediante la \textbf{amplitud térmica diurna}:
+\begin{equation}
+    \Delta T = T_{\max} - T_{\min}
+\end{equation}
+
+Durante el episodio anómalo de noviembre de 2026, la oscilación térmica diurna alcanzó los \textbf{$15.2^\circ\text{C}$} en menos de 14 horas ($T_{\max} = 23.4^\circ\text{C}$ frente a $T_{\min} = 8.2^\circ\text{C}$), habiéndose registrado picos de hasta $18.3^\circ\text{C}$ en jornadas precedentes. Este fenómeno de choque térmico diurno extremo ($\Delta T \ge 15.0^\circ\text{C}$), combinado con caídas de la humedad relativa por debajo del 30\%, somete al entorno biótico y a los habitantes de la cuenca a un estrés ambiental severo caracterizado por aire excesivamente seco y variaciones de temperatura desestabilizantes.
+
+\subsection{Carencia de Herramientas Analíticas Automatizadas de Monitoreo}
+
+A pesar de la recurrencia de estos fenómenos, las instituciones locales han dependido históricamente de boletines meteorológicos estáticos con análisis descriptivos básicos a posteriori. Se carece de un sistema analítico automatizado capaz de:
+\begin{enumerate}[label=\alph*)]
+    \item Ingerir series temporales continuas y validar su consistencia matemática sin supuestos subjetivos.
+    \item Aislar objetivamente las olas de calor mediante filtros de atipicidad no paramétricos.
+    \item Detectar combinaciones multivariadas anómalas de temperatura y humedad en tiempo real.
+    \item Proyectar probabilísticamente la evolución térmica a corto plazo mediante intervalos de confianza rigurosos.
+\end{enumerate}
+
+Por consiguiente, la problemática radica en la necesidad de diseñar e implementar una solución integral de minería de datos que procese la serie completa 2015--2026 y entregue resultados accionables a través de una interfaz interactiva moderna.

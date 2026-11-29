@@ -1,0 +1,146 @@
+\section{Marco Teórico}
+
+El soporte matemático y algorítmico de la investigación articula técnicas estadísticas univariadas robustas, modelos de agrupamiento y densidad multivariada paramétricos y no paramétricos, y métodos avanzados de descomposición y pronóstico de series de tiempo.
+
+\subsection{Detección Univariada de Valores Atípicos: Criterio de Tukey}
+
+El análisis exploratorio de datos formulado por \citet{tukey1977eda} establece un método no paramétrico y robusto basado en el rango intercuartílico ($\text{IQR}$). Dado un conjunto de observaciones continuas $\{x_1, x_2, \dots, x_n\}$ correspondientes a la temperatura máxima diaria, ordenadas de forma no decreciente, se determinan el primer cuartil ($Q_1 = P_{25}$) y el tercer cuartil ($Q_3 = P_{75}$). El rango intercuartílico se define como:
+\begin{equation}
+    \text{IQR} = Q_3 - Q_1
+\end{equation}
+
+Tukey formaliza las barreras internas (\textit{inner fences}) y externas (\textit{outer fences}) que delimitan las observaciones ordinarias de las discordantes:
+\begin{align}
+    \text{Barrera Inferior Leve}  &= Q_1 - 1.5 \times \text{IQR} \\
+    \text{Barrera Superior Leve}  &= Q_3 + 1.5 \times \text{IQR} \\
+    \text{Barrera Inferior Extrema} &= Q_1 - 3.0 \times \text{IQR} \\
+    \text{Barrera Superior Extrema} &= Q_3 + 3.0 \times \text{IQR}
+\end{align}
+
+Una observación $x_i$ se clasifica conforme a la siguiente regla de decisión:
+\begin{equation}
+    \text{Estado}(x_i) = 
+    \begin{cases}
+        \text{Normal}, & \text{si } Q_1 - 1.5\,\text{IQR} \le x_i \le Q_3 + 1.5\,\text{IQR} \\
+        \text{Ola de Calor Leve}, & \text{si } Q_3 + 1.5\,\text{IQR} < x_i \le Q_3 + 3.0\,\text{IQR} \\
+        \text{Ola de Calor Extrema}, & \text{si } x_i > Q_3 + 3.0\,\text{IQR}
+    \end{cases}
+\end{equation}
+
+Bajo una distribución teórica normal $\mathcal{N}(\mu, \sigma^2)$, donde $\text{IQR} \approx 1.349\sigma$, las barreras leves se corresponden con $\mu \pm 2.698\sigma$, lo que arroja una probabilidad teórica de atipicidad de apenas $p \approx 0.007$ (0.7\%). La ventaja esencial del criterio de Tukey radica en su punto de ruptura del 25\%, garantizando que hasta una cuarta parte de las observaciones pueden estar severamente contaminadas sin distorsionar la estimación de los cuartiles.
+
+\subsection{Modelado de la Oscilación Térmica Diurna}
+
+En meteorología andina de montaña, la oscilación térmica intradiaria se cuantifica mediante la diferencia entre el calentamiento cenital máximo y el enfriamiento nocturno mínimo:
+\begin{equation}
+    \Delta T_t = T_{\max, t} - T_{\min, t}
+\end{equation}
+
+La modelación de $\Delta T$ permite aislar eventos de choque térmico ambiental cuando la amplitud supera el umbral crítico definido por la distribución empírica:
+\begin{equation}
+    \text{Evento de Choque Térmico} \iff \Delta T_t \ge 15.0^\circ\text{C}
+\end{equation}
+representando un cambio brusco de estado que acelera la desecación ambiental y perturba el microclima de la cuenca.
+
+\subsection{Detección Multivariada Paramétrica: Distancia de Mahalanobis}
+
+Al considerar vectores multivariados $\bm{x} \in \mathbb{R}^d$ que combinan temperatura y humedad, la distancia estadística de \citet{mahalanobis1936generalized} incorpora la matriz de covarianza muestral $\bm{\Sigma} \in \mathbb{R}^{d \times d}$:
+\begin{equation}
+    D_M(\bm{x}) = \sqrt{(\bm{x} - \bm{\mu})^T \bm{\Sigma}^{-1} (\bm{x} - \bm{\mu})}
+\end{equation}
+donde $\bm{\mu} \in \mathbb{R}^d$ representa el vector de medias centroidales. Si los datos siguen una distribución normal multivariada $\mathcal{N}_d(\bm{\mu}, \bm{\Sigma})$, el cuadrado de la distancia sigue asintóticamente una distribución Chi-cuadrado con $d$ grados de libertad:
+\begin{equation}
+    D_M^2(\bm{x}) \sim \chi^2_d
+\end{equation}
+
+\subsection{Modelos de Mezclas Gaussianas (GMM) y Algoritmo Esperanza-Maximización (EM)}
+
+Dado que el clima andino exhibe múltiples regímenes físicos (estación seca, estación húmeda y transiciones anómalas), una única gaussiana resulta insuficiente. Un Modelo de Mezclas Gaussianas (\textit{Gaussian Mixture Model}, GMM) define la densidad conjunta como una combinación lineal de $K$ componentes normales multivariadas \citep{bishop2006pattern}:
+\begin{equation}
+    p(\bm{x} \mid \bm{\Theta}) = \sum_{k=1}^K \pi_k \, \mathcal{N}(\bm{x} \mid \bm{\mu}_k, \bm{\Sigma}_k)
+\end{equation}
+sujeta a las restricciones:
+\begin{equation}
+    \sum_{k=1}^K \pi_k = 1, \quad \text{con } 0 \le \pi_k \le 1 \quad \forall k \in \{1, \dots, K\}
+\end{equation}
+
+La estimación de los parámetros $\bm{\Theta} = \{\pi_k, \bm{\mu}_k, \bm{\Sigma}_k\}_{k=1}^K$ se optimiza mediante el algoritmo EM formulado por \citet{dempster1977maximum}:
+\begin{enumerate}
+    \item \textbf{Paso E (Esperanza):} Se calculan las responsabilidades $\gamma_{ik}$:
+    \begin{equation}
+        \gamma_{ik} = \frac{\pi_k \, \mathcal{N}(\bm{x}_i \mid \bm{\mu}_k, \bm{\Sigma}_k)}{\sum_{j=1}^K \pi_j \, \mathcal{N}(\bm{x}_i \mid \bm{\mu}_j, \bm{\Sigma}_j)}
+    \end{equation}
+    \item \textbf{Paso M (Maximización):} Se actualizan los estimadores de máxima verosimilitud:
+    \begin{align}
+        N_k &= \sum_{i=1}^n \gamma_{ik} \\
+        \pi_k^{\text{nuevo}} &= \frac{N_k}{n} \\
+        \bm{\mu}_k^{\text{nuevo}} &= \frac{1}{N_k} \sum_{i=1}^n \gamma_{ik} \bm{x}_i \\
+        \bm{\Sigma}_k^{\text{nuevo}} &= \frac{1}{N_k} \sum_{i=1}^n \gamma_{ik} (\bm{x}_i - \bm{\mu}_k^{\text{nuevo}})(\bm{x}_i - \bm{\mu}_k^{\text{nuevo}})^T
+    \end{align}
+\end{enumerate}
+
+Para la detección de anomalías, las observaciones que registran una baja densidad conjunta $p(\bm{x}_i \mid \hat{\bm{\Theta}}) < \tau_{GMM}$ se etiquetan como estados meteorológicos discordantes.
+
+\subsection{Detección Multivariada Basada en Densidad Local: Local Outlier Factor (LOF)}
+
+El algoritmo \textit{Local Outlier Factor} (LOF), diseñado por \citet{breunig2000lof}, evalúa el grado de anomalía de un punto en relación con la densidad de su entorno inmediato ($k$-vecinos más próximos):
+
+\begin{enumerate}
+    \item \textbf{Distancia-$k$ de $p$ ($d_k(p)$):} Distancia euclidiana al $k$-ésimo vecino más cercano $o$, definiendo el vecindario $N_k(p)$.
+    \item \textbf{Distancia de Alcanzabilidad (\textit{Reachability Distance}):}
+    \begin{equation}
+        \text{reach-dist}_k(p, o) = \max\left\{ d_k(o), \, d(p, o) \right\}
+    \end{equation}
+    \item \textbf{Densidad Local de Alcanzabilidad ($\text{lrd}$):}
+    \begin{equation}
+        \text{lrd}_k(p) = \frac{|N_k(p)|}{\sum_{o \in N_k(p)} \text{reach-dist}_k(p, o)}
+    \end{equation}
+    \item \textbf{Factor de Anomalía Local ($\text{LOF}$):}
+    \begin{equation}
+        \text{LOF}_k(p) = \frac{1}{|N_k(p)|} \sum_{o \in N_k(p)} \frac{\text{lrd}_k(o)}{\text{lrd}_k(p)}
+    \end{equation}
+\end{enumerate}
+
+Una observación con $\text{LOF}_k(p) \approx 1$ pertenece a una región de densidad homogénea; valores sustancialmente superiores ($\text{LOF} > 1.30 - 1.35$) señalan un aislamiento relativo pronunciado en el espacio de características.
+
+\subsection{Descomposición Estacional y de Tendencia por Loess (STL)}
+
+El algoritmo STL \citep{cleveland1990stl} descompone la serie temporal observada $\{Y_t\}_{t=1}^N$ en tres componentes aditivos ortogonales:
+\begin{equation}
+    Y_t = T_t + S_t + R_t
+\end{equation}
+donde $T_t$ denota la tendencia a largo plazo, $S_t$ es la componente estacional anual ($m=365$ días) y $R_t$ es el residuo irregular estocástico.
+
+El procedimiento se basa en dos bucles iterativos de regresión ponderada localmente (\textit{Loess}):
+\begin{itemize}
+    \item \textbf{Bucle Interno:} Actualiza iterativamente la estacionalidad suavizando los subciclos periódicos y removiendo la tendencia mediante filtros pasa-bajos.
+    \item \textbf{Bucle Externo:} Asigna pesos de robustez $w_t$ mediante la función bi-cuadrada de Tukey:
+    \begin{equation}
+        w_t = B\left( \frac{|R_t|}{6 \cdot \text{mediana}(|R_t|)} \right), \quad B(u) = 
+        \begin{cases}
+            (1 - u^2)^2, & \text{si } 0 \le u < 1 \\
+            0, & \text{si } u \ge 1
+        \end{cases}
+    \end{equation}
+\end{itemize}
+garantizando que las olas de calor transitorias no desvíen la estimación de la tendencia secular decenal.
+
+\subsection{Pronóstico Adaptativo con Suavizado Exponencial de Holt-Winters}
+
+El modelo de Holt-Winters aditivo \citep{holt1957forecasting,winters1960forecasting} actualiza de forma recursiva tres ecuaciones de estado:
+\begin{align}
+    \text{Nivel: } & L_t = \alpha (Y_t - S_{t-m}) + (1 - \alpha)(L_{t-1} + b_{t-1}) \\
+    \text{Tendencia: } & b_t = \beta (L_t - L_{t-1}) + (1 - \beta) b_{t-1} \\
+    \text{Estacionalidad: } & S_t = \gamma (Y_t - L_t) + (1 - \gamma) S_{t-m}
+\end{align}
+donde $\alpha, \beta, \gamma \in [0, 1]$ representan los parámetros de suavizado optimizados por minimización del error cuadrático sumado.
+
+La proyección para un horizonte de $h$ pasos hacia el futuro ($h \in \{1, 2, \dots, 14\}$ días) se formula como:
+\begin{equation}
+    \hat{Y}_{t+h} = L_t + h b_t + S_{t+h - m(k+1)}
+\end{equation}
+con $k = \lfloor (h-1)/m \rfloor$. Los intervalos de confianza probabilísticos al nivel $100(1-\delta)\%$ se determinan como:
+\begin{equation}
+    \hat{Y}_{t+h} \pm z_{\delta/2} \cdot \hat{\sigma}_h
+\end{equation}
+proporcionando las bandas de predicción superior e inferior al 80\% ($z=1.282$) y 95\% ($z=1.960$).

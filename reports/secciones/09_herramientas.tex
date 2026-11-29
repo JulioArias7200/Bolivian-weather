@@ -1,0 +1,36 @@
+\section{Herramientas y Tecnologías Utilizadas}
+
+La implementación del sistema analítico combinó un conjunto cohesionado de tecnologías y plataformas de código abierto especializadas en minería de datos, servicios web y visualización:
+
+\subsection{Ecosistema Analítico y Estadístico: Lenguaje R}
+
+El procesamiento numérico intensivo, el modelado probabilístico y la calibración matemática se ejecutaron en \textbf{R (versión 4.4 / 4.6)}:
+\begin{itemize}
+    \item \textbf{stats:} Funciones del núcleo estadístico para la descomposición por regresión local Loess (\texttt{stl}), modelos de suavizado exponencial Holt-Winters (\texttt{HoltWinters}), optimización numérica para el algoritmo EM y cálculo de cuartiles con tipo empírico robusto.
+    \item \textbf{R Graphics Engine:} Generación automatizada de visualizaciones analíticas a 300 DPI en formato PNG sin dependencias externas pesadas, asegurando máxima fidelidad gráfica y reproducibilidad.
+    \item \textbf{jsonlite:} Serialización estandarizada del contrato de datos analítico hacia \texttt{anomalias\_clima\_bolivia.json}.
+\end{itemize}
+
+\subsection{Capa de Microservicio y Backend: Python y Flask}
+
+La exposición de los datos analíticos hacia la capa de presentación se estructuró en \textbf{Python (versión 3.12)}:
+\begin{itemize}
+    \item \textbf{Flask (versión 3.0):} Framework WSGI ligero para implementar la arquitectura de microservicio y las rutas RESTful (\texttt{/api/summary}, \texttt{/api/timeseries}, \texttt{/api/anomalies}, \texttt{/api/forecast}, \texttt{/api/all}).
+    \item \textbf{Werkzeug \& Jinja2:} Gestión de solicitudes HTTP, control de cabeceras de respuesta y renderizado modular de plantillas HTML5.
+\end{itemize}
+
+\subsection{Visualización Interactiva en el Cliente: Chart.js}
+
+El panel de control web (\textit{dashboard}) incorpora \textbf{Chart.js (versión 4.4)}:
+\begin{itemize}
+    \item Renderizado fluido de más de 4,300 puntos cronológicos con interacción dinámica (\textit{zooming}, \textit{panning} y \textit{tooltips}).
+    \item Superposición de capas de anomalías (barreras Tukey, eventos de choque térmico y vectores LOF) y visualización de bandas de confianza probabilísticas del pronóstico.
+\end{itemize}
+
+\subsection{Plataforma de Datos Geocientíficos: Open-Meteo y Reanálisis ERA5}
+
+La extracción y actualización de las series temporales meteorológicas se realiza mediante:
+\begin{itemize}
+    \item \textbf{Open-Meteo Historical Weather API:} Servicio de consulta automatizada para datos climatológicos horarios y diarios basados en mallas espaciales calibradas.
+    \item \textbf{Reanálisis Global ERA5 (ECMWF / Copernicus):} Modelo atmosférico de asimilación global que combina observaciones satelitales y estaciones terrestres, proporcionando cobertura continua para las coordenadas de La Paz (-16.50$^\circ$ S, -68.15$^\circ$ O, 3,600 m s.n.m.).
+\end{itemize}

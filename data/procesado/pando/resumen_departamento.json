@@ -47,7 +47,7 @@
       "t_max_promedio": 30.39,
       "alerta_actual": "NORMAL",
       "mejor_modelo": "SARIMA",
-      "total_dias": 3668
+      "total_dias": 3986
     },
     {
       "depto_slug": "pando",

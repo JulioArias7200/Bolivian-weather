@@ -15,6 +15,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
   <script src="https://cdn.plot.ly/plotly-2.32.0.min.js" defer></script>
   <script src="{{ url_for('static', filename='js/map_dashboard.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/graficas_series_tiempo.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/animacion_clima.js') }}" defer></script>
 </head>
 <body>
@@ -50,7 +51,12 @@
     <section class="card map-card">
       <div class="card-header">
         <h2>Mapa Territorial de Bolivia</h2>
-        <span class="badge" id="map-breadcrumb">Bolivia (9 Departamentos)</span>
+        <div class="controls">
+          <input type="date" id="hist-date-input" class="btn" value="2026-11-22" />
+          <button class="btn btn-active" onclick="window.aplicarFechaHistorica && window.aplicarFechaHistorica()">Aplicar Fecha</button>
+          <button class="btn btn-outline" onclick="window.limpiarFechaHistorica && window.limpiarFechaHistorica()">Modo Simulación 7d</button>
+          <span class="badge" id="map-breadcrumb">Bolivia (9 Deptos · 343 Municipios)</span>
+        </div>
       </div>
       <div id="map"></div>
       <div class="anim-bar">
@@ -58,6 +64,7 @@
         <input type="range" id="anim-slider" min="0" max="55" value="0" />
         <span class="badge" id="anim-time">Cargando 7 días...</span>
         <select id="anim-layer" class="btn">
+          <option value="realista" selected>Vista Realista Combinada (Satélite + Nubes + Viento + Íconos)</option>
           <option value="poligonos">Polígonos (343 Municipios)</option>
           <option value="heatmap">Heatmap Térmico (IDW)</option>
           <option value="streamlines">Streamlines Viento (u, v)</option>
@@ -109,19 +116,28 @@
         </div>
       </div>
 
-      <!-- Gráficos de Series de Tiempo (Plotly) -->
-      <div class="card chart-card">
+      <!-- BLOQUE 1: Series de Tiempo Históricas (series_tiempo.pdf) y Rango en Vivo -->
+      <div class="card chart-card" x-data="{ tabB1: 'rango' }">
+        <div class="card-header">
+          <h2>1. Series de Tiempo Históricas y Modelos (R)</h2>
+          <div class="controls">
+            <input type="date" id="rango-inicio" class="btn" value="2026-01-01" />
+            <input type="date" id="rango-fin" class="btn" value="2026-11-29" />
+            <button class="btn" onclick="window.consultarRangoFechas && window.consultarRangoFechas()">Filtrar Rango</button>
+            <button class="btn btn-active" id="btn-play-rango" onclick="window.toggleReproducirRango && window.toggleReproducirRango()">▶ Reproducir Rango</button>
+          </div>
+        </div>
         <div class="tabs">
-          <button class="tab" :class="{ 'active': tab === 'meteograma' }" @click="tab = 'meteograma'; window.redibujarGrafico && window.redibujarGrafico('meteograma')">Meteograma Semanal</button>
-          <button class="tab" :class="{ 'active': tab === 'pronostico' }" @click="tab = 'pronostico'; window.redibujarGrafico && window.redibujarGrafico('pronostico')">Pronóstico R (7d)</button>
-          <button class="tab" :class="{ 'active': tab === 'historico' }" @click="tab = 'historico'; window.redibujarGrafico && window.redibujarGrafico('historico')">Histórico + Tukey</button>
-          <button class="tab" :class="{ 'active': tab === 'stl' }" @click="tab = 'stl'; window.redibujarGrafico && window.redibujarGrafico('stl')">Descomposición STL</button>
-          <button class="tab" :class="{ 'active': tab === 'modelos' }" @click="tab = 'modelos'; window.redibujarGrafico && window.redibujarGrafico('modelos')">Comparación Modelos</button>
+          <button class="tab" :class="{ 'active': tabB1 === 'rango' }" @click="tabB1 = 'rango'; window.redibujarBloque1 && window.redibujarBloque1('rango')">Rango en Vivo</button>
+          <button class="tab" :class="{ 'active': tabB1 === 'original' }" @click="tabB1 = 'original'; window.redibujarBloque1 && window.redibujarBloque1('original')">Serie Original</button>
+          <button class="tab" :class="{ 'active': tabB1 === 'stl' }" @click="tabB1 = 'stl'; window.redibujarBloque1 && window.redibujarBloque1('stl')">Descomposición STL</button>
+          <button class="tab" :class="{ 'active': tabB1 === 'holtwinters' }" @click="tabB1 = 'holtwinters'; window.redibujarBloque1 && window.redibujarBloque1('holtwinters')">Pronóstico Holt-Winters / ETS</button>
+          <button class="tab" :class="{ 'active': tabB1 === 'modelos' }" @click="tabB1 = 'modelos'; window.redibujarBloque1 && window.redibujarBloque1('modelos')">Comparación Modelos</button>
         </div>
 
-        <div id="plotly-chart" class="chart-box"></div>
+        <div id="plotly-series" class="chart-box"></div>
 
-        <div x-show="tab === 'modelos'" class="metrics-wrap">
+        <div x-show="tabB1 === 'modelos'" class="metrics-wrap">
           <table class="metrics-table" id="metrics-table">
             <thead>
               <tr>
@@ -134,6 +150,15 @@
             <tbody></tbody>
           </table>
         </div>
+      </div>
+
+      <!-- BLOQUE 2: Simulación para 7 Días -->
+      <div class="card chart-card" id="bloque-simulacion-7d">
+        <div class="card-header">
+          <h2>2. Simulación de Pronóstico para 7 Días (Meteograma Sincronizado)</h2>
+          <span class="badge">56 cuadros · cada 3 horas</span>
+        </div>
+        <div id="plotly-chart" class="chart-box"></div>
       </div>
     </section>
   </main>

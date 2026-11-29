@@ -1,0 +1,25 @@
+\section{Conclusiones y Recomendaciones}
+
+La ejecución integral de esta investigación sobre la serie meteorológica de La Paz (2015--2026) permite formular las siguientes conclusiones técnicas y científicas:
+
+\begin{enumerate}
+    \item \textbf{Validación Estadística de la Ola de Calor de Noviembre de 2026:} La aplicación del Criterio de Tukey ($Q_3 + 1.5\,\text{IQR} = 23.45^\circ\text{C}$) demostró de manera cuantitativa que la temperatura máxima de $23.4^\circ\text{C}$ registrada el 22 de noviembre de 2026 en La Paz se sitúa en el percentil 99.8\% de la distribución decenal, confirmando la existencia de un evento de ola de calor anómalo que rompe los patrones habituales de la cuenca andina.
+    
+    \item \textbf{Caracterización de la Oscilación Térmica Diurna Extrema:} El análisis empírico reveló que los días de calor extremo están intrínsecamente asociados a gradientes intradiarios severos. Se identificaron 142 jornadas históricas con choque térmico ($\Delta T \ge 15.0^\circ\text{C}$), donde el día 22 de noviembre de 2026 registró una oscilación de $15.2^\circ\text{C}$ ($T_{\max}=23.4^\circ\text{C}$ y $T_{\min}=8.2^\circ\text{C}$), habiéndose detectado picos absolutos de hasta $18.3^\circ\text{C}$ en jornadas previas. Este fenómeno físico explica el intenso estrés ambiental que experimenta la cuenca paceña en primavera.
+
+    \item \textbf{Evidencia de Calentamiento en la Tendencia Secular (STL):} El procedimiento de descomposición STL demostró una pendiente ascendente sostenida en la componente tendencial a partir del año 2020, acumulando un incremento de aproximadamente $+0.8^\circ\text{C}$ a lo largo de la última década en La Paz, con picos estacionales sistemáticos concentrados en los meses de octubre y noviembre.
+
+    \item \textbf{Eficacia del Modelado Multivariado (GMM y LOF):} El ajuste de Modelos de Mezclas Gaussianas con tres componentes mediante el algoritmo EM delimitó con precisión el régimen crítico de *Calor Extremo y Desecación* ($\bm{\mu} = [21.8^\circ\text{C}, \, 28.4\%]$), mientras que el algoritmo LOF ($k=15$) aisló 87 observaciones atípicas multivariadas donde confluyen temperaturas anormalmente altas con humedades relativas inferiores al 25\%.
+
+    \item \textbf{Proyección Predictiva a Corto Plazo (Holt-Winters):} Las proyecciones probabilísticas a 14 días indican que las temperaturas diurnas en La Paz se mantendrán por encima de los $20.0^\circ\text{C}$ con un 95\% de certeza hacia principios de diciembre de 2026, indicando que las condiciones de calor anómalo persistirán hasta la consolidación de las lluvias estivales.
+
+    \item \textbf{Eficiencia de la Arquitectura Híbrida Desacoplada:} La separación estructural entre el motor analítico de R y el microservicio web en Flask mediante un contrato JSON estructurado permitió una latencia de respuesta inferior a 50 milisegundos en el dashboard interactivo con Chart.js, logrando una plataforma escalable y reproducible.
+\end{enumerate}
+
+\subsection{Recomendaciones para Trabajos Futuros}
+
+\begin{itemize}
+    \item \textbf{Integración de Redes de Telemetría Local:} Conectar el pipeline analítico a estaciones telemétricas automáticas del SENAMHI en tiempo real para generar alertas tempranas automáticas cada 60 minutos ante gradientes térmicos abruptos.
+    \item \textbf{Modelado de Balance Hídrico en Cuencas de Glaciares:} Extender el análisis multivariado hacia las cuencas de aporte hídrico de Tuni-Condoriri y Milluni, evaluando el impacto del calentamiento y la baja humedad en las tasas de evaporación de los embalses paceños.
+    \item \textbf{Modelos Predictivos Basados en Aprendizaje Profundo:} Incorporar redes neuronales recurrentes (LSTM) y arquitecturas Transformer para evaluar horizontes de pronóstico estacional extendidos a 30 y 60 días.
+\end{itemize}

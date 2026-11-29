@@ -1,0 +1,22 @@
+\section{Justificación}
+
+El desarrollo de este sistema de detección de anomalías climatológicas se justifica desde perspectivas técnicas, científicas, socioambientales e institucionales en el contexto del Estado Plurinacional de Bolivia.
+
+\subsection{Justificación Técnica y Metodológica}
+
+Desde la perspectiva de la minería de datos, los registros meteorológicos de zonas andinas presentan complejidades particulares: fuerte estacionalidad, no linealidad, asimetría en distribuciones térmicas y presencia de eventos aislados de gran impacto. El presente trabajo se justifica metodológicamente al combinar armoniosamente:
+\begin{itemize}
+    \item Técnicas no paramétricas robustas (Tukey IQR y LOF) que operan sin supuestos rígidos de normalidad.
+    \item Modelos generativos multimodales (GMM con optimización EM) capaces de capturar la coexistencia de múltiples regímenes climáticos (húmedo, seco y transicional).
+    \item Filtrado robusto Loess (STL) que impide que eventos atípicos momentáneos distorsionen la tendencia a largo plazo.
+\end{itemize}
+
+Asimismo, la elección de una arquitectura desacoplada (R como motor analítico de alto rendimiento estadístico y Python/Flask como servidor web ligero) constituye una práctica de ingeniería de datos óptima que maximiza la reproducibilidad científica y minimiza la latencia de consulta.
+
+\subsection{Justificación Socioambiental y de Gestión de Recursos}
+
+La cuenca de La Paz y el municipio vecino de El Alto concentran a más de dos millones de habitantes que dependen críticamente de los recursos hídricos regulados por las cuencas cordilleranas. Olas de calor prolongadas combinadas con desecación atmosférica extrema incrementan las tasas de evapotranspiración en embalses (e.g. cuencas de Tuni-Condoriri, Milluni e Incachaca) y elevan el riesgo de incendios periurbanos en las laderas de la ciudad. Disponer de un marco cuantitativo capaz de detectar desviaciones térmicas en tiempo real proporciona una base técnica fundamental para planes de contingencia ambiental y mitigación de desastres.
+
+\subsection{Justificación Académica e Institucional}
+
+Este proyecto aporta a la Carrera de Informática de la Universidad Mayor de San Andrés un marco analítico integral aplicado a una problemática boliviana real y de actualidad inmediata (noviembre de 2026), empleando datos auténticos de fuentes geocientíficas de primer nivel mundial (ERA5/Copernicus) y entregando código documentado, modular y ejecutable.

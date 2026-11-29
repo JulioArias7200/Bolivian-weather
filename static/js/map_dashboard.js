@@ -10,10 +10,13 @@
   let serieActual = null;
   let tabActual = "meteograma";
   let unidadActual = "C";
+  let modoFechaHist = false;
+  let datosFechaHist = null;
 
   window.getMapaLeaflet = () => map;
   window.getCapaMunicipios = () => capaMunis;
   window.getTabActual = () => tabActual;
+  window.esModoFechaHistorica = () => modoFechaHist;
 
   const COLORES_ALERTA = {
     NORMAL: "#22c55e",
@@ -39,9 +42,9 @@
   async function inicializarMapa() {
     map = L.map("map", { minZoom: 4, maxZoom: 13 }).setView([-16.5, -64.5], 5);
 
-    // OpenStreetMap estándar (gratuito, sin API key) + filtro oscuro en CSS
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap contributors",
+    // Mapa base satelital realista (Esri World Imagery, gratuito y sin API key)
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      attribution: "Tiles &copy; Esri &mdash; World Imagery",
       maxZoom: 18,
     }).addTo(map);
 
@@ -231,7 +234,67 @@
     if (!resp.ok) return;
     serieActual = await resp.json();
     actualizarKPIs();
-    window.redibujarGrafico(tabActual);
+    if (window.cargarBloque1Municipio) {
+      window.cargarBloque1Municipio(deptoSlug, muniSlug, serieActual);
+    }
+  };
+
+  function colorTempHist(t) {
+    if (t == null) return "#64748b";
+    if (t <= 8) return "#3b82f6";
+    if (t <= 15) return "#06b6d4";
+    if (t <= 22) return "#22c55e";
+    if (t <= 28) return "#eab308";
+    if (t <= 33) return "#f97316";
+    return "#ef4444";
+  }
+
+  window.aplicarFechaHistorica = async () => {
+    const fecha = document.getElementById("hist-date-input")?.value;
+    if (!fecha) return;
+    const resp = await fetch(`/api/mapa/fecha?fecha=${fecha}`);
+    if (!resp.ok) return;
+    datosFechaHist = await resp.json();
+    modoFechaHist = true;
+    document.getElementById("map-breadcrumb").textContent = `Histórico Local: ${fecha}`;
+
+    if (!capaMunis) return;
+    capaMunis.eachLayer((layer) => {
+      const p = layer.feature.properties;
+      const d = datosFechaHist.municipios[`${p.depto_slug}/${p.muni_slug}`];
+      if (!d || d.sin_datos) {
+        layer.setStyle({ fillColor: "#475569", fillOpacity: 0.45, color: "#94a3b8", weight: 0.8 });
+        layer.setTooltipContent(`<strong>${p.municipio}</strong> (${p.departamento})<br/><span style="color:#ef4444;font-weight:700;">Sin datos para esta fecha</span>`);
+        layer.setPopupContent(`
+          <div style="min-width:210px;font-size:13px;line-height:1.45;">
+            <strong style="font-size:14px;">${p.municipio}</strong> (${p.departamento})<br/>
+            <span>Fecha consultada: <b>${fecha}</b></span><br/>
+            <hr style="margin:6px 0;border-color:#cbd5e1;"/>
+            <span style="color:#ef4444;font-weight:700;">Sin datos para esta fecha</span>
+          </div>
+        `);
+      } else {
+        layer.setStyle({ fillColor: colorTempHist(d.t_max), fillOpacity: 0.7, color: "#f8fafc", weight: 1.0 });
+        layer.setTooltipContent(`<strong>${p.municipio}</strong> (${fecha})<br/>T. Máx: <b>${d.t_max} °C</b> | T. Mín: ${d.t_min} °C`);
+        layer.setPopupContent(`
+          <div style="min-width:210px;font-size:13px;line-height:1.45;">
+            <strong style="font-size:14px;">${p.municipio}</strong> (${p.departamento})<br/>
+            <span>Fecha histórica: <b>${fecha}</b></span><br/>
+            <hr style="margin:6px 0;border-color:#cbd5e1;"/>
+            <span>T. Máx: <b>${d.t_max ?? "—"} °C</b> | T. Mín: <b>${d.t_min ?? "—"} °C</b></span><br/>
+            <span>Lluvia: <b>${d.prec ?? 0} mm</b> | Humedad: <b>${d.hum ?? "—"}%</b></span><br/>
+            <span>Viento máx: <b>${d.viento ?? "—"} km/h</b></span>
+          </div>
+        `);
+      }
+    });
+  };
+
+  window.limpiarFechaHistorica = () => {
+    modoFechaHist = false;
+    datosFechaHist = null;
+    document.getElementById("map-breadcrumb").textContent = "Bolivia (Simulación 7 días)";
+    if (window.renderFrameAnimacion) window.renderFrameAnimacion();
   };
 
   function actualizarKPIs() {

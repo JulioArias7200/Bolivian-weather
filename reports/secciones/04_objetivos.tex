@@ -1,0 +1,17 @@
+\section{Objetivos}
+
+\subsection{Objetivo General}
+
+Diseñar, implementar y validar experimentalmente un sistema analítico de minería de datos para la detección de anomalías climatológicas (olas de calor y choque térmico diurno) en la ciudad de La Paz, Bolivia, a partir de la serie temporal continua 2015--2026 (4,344 observaciones), aplicando algoritmos de rango intercuartílico, descomposición estacional STL, pronóstico adaptativo Holt-Winters, factor de densidad local (LOF) y mezclas gaussianas (GMM), articulados mediante una arquitectura desacoplada en R y Flask.
+
+\subsection{Objetivos Específicos}
+
+\begin{enumerate}[label=\arabic*.]
+    \item \textbf{Estructurar y auditar la serie temporal diaria continua} de La Paz (período 2015-01-01 al 2026-11-22), verificando la consistencia e integridad de las variables de temperatura ($T_{\max}, T_{\min}, T_{\text{mean}}$), precipitación acumulada y humedad relativa media provenientes del reanálisis ERA5.
+    \item \textbf{Implementar el Criterio Univariado de Tukey (1977)} en lenguaje R para establecer las barreras estadísticas leve ($Q_3 + 1.5\,\text{IQR}$) y extrema ($Q_3 + 3.0\,\text{IQR}$), identificando formalmente las olas de calor históricas y el valor récord del 22 de noviembre de 2026 ($23.4^\circ\text{C}$).
+    \item \textbf{Modelar y caracterizar la oscilación térmica intradiaria ($\Delta T$)}, determinando el umbral crítico de choque térmico ($\Delta T \ge 15.0^\circ\text{C}$) y su distribución frecuencial a lo largo de los 4,344 días de registro.
+    \item \textbf{Descomponer la serie temporal mediante el procedimiento STL}, aislando la tendencia secular decenal y los ciclos estacionales anuales para cuantificar el calentamiento sostenido en la cuenca de La Paz.
+    \item \textbf{Construir un modelo predictivo de suavizado exponencial Holt-Winters} a un horizonte de 14 días hacia adelante, estimando intervalos probabilísticos de confianza al 80\% y 95\%.
+    \item \textbf{Ejecutar algoritmos de minería de anomalías multivariadas} en el espacio bivariado Temperatura vs. Humedad Relativa mediante el Factor de Anomalía Local (LOF) y Modelos de Mezclas Gaussianas (GMM con algoritmo EM), delimitando los regímenes climáticos dominantes e identificando vectores atípicos de sequedad extrema.
+    \item \textbf{Desarrollar una arquitectura de software desacoplada} que exporte los resultados desde R hacia un contrato de datos JSON estandarizado, consumido por una API RESTful en Flask y visualizado interactivamente en un tablero web responsivo con Chart.js.
+\end{enumerate}

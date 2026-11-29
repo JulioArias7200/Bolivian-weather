@@ -1,0 +1,23 @@
+\section{Antecedentes}
+
+El tratamiento estadístico y algorítmico de valores atípicos ha constituido un área fundamental en la minería de datos y la climatología estadística durante más de cinco décadas \citep{aggarwal2017outlier}.
+
+\subsection{Evolución Teórica de la Detección de Anomalías}
+
+Los primeros fundamentos para la detección objetiva de datos discordantes se consolidaron con la obra clásica de \citet{tukey1977eda}. Tukey introdujo el Criterio del Rango Intercuartílico ($\text{IQR}$), estableciendo límites no paramétricos resistentes a la asimetría y con un punto de ruptura del 25\%, lo que garantiza que los umbrales no se distorsionen ante la presencia de valores extremos transitorios. En dimensiones múltiples, la formulación de \citet{mahalanobis1936generalized} aportó una distancia estandarizada por la matriz de covarianza muestral, permitiendo capturar correlaciones lineales entre variables climáticas correlacionadas.
+
+Posteriormente, ante la limitación de los métodos paramétricos globales para detectar atípicos en distribuciones no elípticas o multimodales, surgieron dos corrientes determinantes:
+\begin{enumerate}[label=\alph*)]
+    \item \textbf{Modelos de Mezclas Gaussianas (GMM):} Formalizados en el marco del aprendizaje probabilístico generativo por \citet{dempster1977maximum} y \citet{bishop2006pattern}, los GMM permiten modelar regímenes físicos heterogéneos (e.g. épocas secas, húmedas o de transición) como combinaciones convexas de densidades gaussianas multivariadas mediante el algoritmo de Esperanza-Maximización (EM).
+    \item \textbf{Detección Basada en Densidad Local (LOF):} Desarrollado por \citet{breunig2000lof}, el algoritmo \textit{Local Outlier Factor} supuso un cambio de paradigma al evaluar el aislamiento relativo de una observación respecto a la densidad local de sus $k$-vecinos más próximos, permitiendo detectar anomalías en densidades variables sin asumir una distribución paramétrica subyacente.
+\end{enumerate}
+
+\subsection{Filtrado y Pronóstico en Series Temporales Climatológicas}
+
+En el modelado de series de tiempo meteorológicas, la no estacionariedad inherente exige desacoplar las variaciones cíclicas anuales del componente tendencial a largo plazo. El procedimiento STL (\textit{Seasonal-Trend decomposition procedure based on Loess}), propuesto por \citet{cleveland1990stl}, resolvió las rigideces de las medias móviles clásicas al emplear ponderaciones locales Loess y funciones de peso robustas ante valores extremos. Dicho enfoque se complementa con la familia de modelos de suavizado exponencial adaptativo formulados por \citet{holt1957forecasting} y \citet{winters1960forecasting}, cuya recursividad matemática permite generar proyecciones a corto y mediano plazo con intervalos probabilísticos de confianza \citep{box2015time}.
+
+\subsection{Antecedentes Hidroclimatológicos en la Cuenca de La Paz}
+
+La caracterización de la temperatura en el valle de La Paz ha sido documentada históricamente por el Servicio Nacional de Meteorología e Hidrología \citep{senamhi2026boletin}. Series mensuales clásicas, como la registrada en la estación meteorológica de Achachicala durante el período 1976--1995 (240 observaciones mensuales), evidenciaron la regularidad del ciclo anual andino, marcado por un invierno austral seco con cielos despejados y veranos con precipitaciones concentradas.
+
+No obstante, los registros contemporáneos del reanálisis de alta resolución ERA5 \citep{hersbach2020era5} correspondientes al decenio 2015--2026 ponen en relieve que la frecuencia y severidad de las anomalías térmicas han aumentado de forma sustancial en la cuenca paceña, registrando olas de calor que superan las barreras estadísticas históricas y demandando herramientas analíticas automatizadas para su detección en tiempo real.

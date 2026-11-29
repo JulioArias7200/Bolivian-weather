@@ -91,7 +91,8 @@ procesar_municipio <- function(muni_info) {
 
   if (file.exists(out_json) && file.info(out_json)$size > 1000) {
     ex <- tryCatch(fromJSON(out_json, simplifyVector = TRUE), error = function(e) NULL)
-    if (!is.null(ex) && !is.null(ex$pronostico_semanal)) {
+    if (!is.null(ex) && !is.null(ex$pronostico_semanal) &&
+        (isTRUE(ex$metadata$total_meses < 24) || !is.null(ex$comparacion_test))) {
       return(list(
         depto_slug = depto_slug,
         departamento = ex$metadata$departamento,
@@ -157,6 +158,7 @@ procesar_municipio <- function(muni_info) {
   n_m <- length(ts_mensual)
   metricas_lista <- list()
   pronostico_12m <- list()
+  comparacion_test <- NULL
   mejor_modelo <- "ETS"
 
   if (n_m >= 24) {
@@ -221,6 +223,14 @@ procesar_municipio <- function(muni_info) {
     )
     mejor_modelo <- modelos_df$modelo[which.min(modelos_df$rmse)]
     metricas_lista <- lapply(seq_len(nrow(modelos_df)), function(i) as.list(modelos_df[i, ]))
+    comparacion_test <- list(
+      fechas = mensual$ym[(n_train + 1):n_m],
+      real = round(test_vals, 2),
+      lm = round(lm_pred, 2),
+      hw = round(hw_pred, 2),
+      ets = round(ets_pred, 2),
+      arima = round(arima_pred, 2)
+    )
 
     # Pronóstico final a 12 meses sobre la serie completa
     fit_full <- if (mejor_modelo == "SARIMA") {
@@ -340,6 +350,7 @@ procesar_municipio <- function(muni_info) {
       t_min_c = df_180$t_min_c
     ),
     stl = stl_out,
+    comparacion_test = comparacion_test,
     pronostico_semanal = pronostico_semanal,
     pronostico_14_dias = pronostico_semanal,
     pronostico_12_meses = pronostico_12m

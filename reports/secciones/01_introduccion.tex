@@ -1,0 +1,20 @@
+\section{Introducción}
+
+La detección de anomalías o valores atípicos (\textit{outlier detection}) constituye una de las disciplinas analíticas de mayor relevancia en la minería de datos moderna y el análisis de series temporales \citep{aggarwal2017outlier}. Definido formalmente por \citet{tukey1977eda}, un dato anómalo representa una observación que diverge de manera tan ostensible del patrón probabilístico global que suscita fundadas evidencias de obedecer a una perturbación extrema del sistema físico generador.
+
+En el contexto contemporáneo de la variabilidad climática global, el estudio de eventos meteorológicos extremos reviste un interés de primer orden para la ciencia y la gestión de riesgos ambientales. La cuenca metropolitana de La Paz, Bolivia, emplazada a una altitud promedio de 3,600 metros sobre el nivel del mar en la cordillera andina, presenta características microclimáticas altamente singulares: una atmósfera enrarecida con baja atenuación de radiación solar ultravioleta, una reducida presión barométrica y una marcada alternancia diurna entre calentamiento solar directo y enfriamiento radiativo nocturno acelerado.
+
+Durante los últimos años, y con particular intensidad en el año 2026, la región ha registrado episodios anómalos de calor extremo que han roto marcas históricas, superando los $23.0^\circ\text{C}$ en estaciones del valle paceño donde la temperatura media ordinaria no rebasa los $16.0^\circ\text{C}$. Paralelamente, estos eventos térmicos anómalos se han visto acompañados de una agudización de la oscilación térmica intradiaria, generándose amplitudes térmicas extremas ($\Delta T = T_{\max} - T_{\min} \ge 15.0^\circ\text{C}$) en lapsos inferiores a 14 horas, acompañadas de una severa caída en la humedad relativa del aire.
+
+El presente informe científico y técnico detalla el diseño, la formalización matemática, la implementación computacional y la validación empírica de un \textbf{Sistema de Detección de Anomalías Climatológicas en La Paz, Bolivia}. La investigación se sustenta en el análisis cuantitativo de la serie meteorológica continua de observaciones diarias comprendidas entre el 1 de enero de 2015 y el 22 de noviembre de 2026 (4,344 días registrados), obtenidas del reanálisis ERA5 de Copernicus \citep{hersbach2020era5}.
+
+El sistema integra un conjunto sinérgico de metodologías de minería de datos:
+\begin{enumerate}
+    \item \textbf{Detección Univariada Robusta:} Aplicación del Criterio de Rango Intercuartílico de Tukey \citep{tukey1977eda} para la delimitación matemática de olas de calor moderadas y extremas.
+    \item \textbf{Modelado de la Oscilación Térmica:} Cuantificación y estratificación de eventos anómalos de choque térmico diurno ($\Delta T \ge 15^\circ\text{C}$).
+    \item \textbf{Descomposición Estacional y de Tendencia:} Uso del algoritmo STL (\textit{Seasonal-Trend decomposition based on Loess}) de \citet{cleveland1990stl} para aislar la tendencia secular decenal y los ciclos sinusoidales estacionales.
+    \item \textbf{Pronóstico Predictivo Adaptativo:} Implementación del modelo de suavizado exponencial de Holt-Winters \citep{holt1957forecasting,winters1960forecasting} a un horizonte de 14 días con bandas de predicción probabilísticas.
+    \item \textbf{Detección Multivariada No Supervisada:} Aplicación del Factor de Anomalía Local (LOF) de \citet{breunig2000lof} y Modelos de Mezclas Gaussianas (GMM) ajustados por Esperanza-Maximización \citep{dempster1977maximum,bishop2006pattern} en el espacio bidimensional de temperatura y humedad relativa.
+\end{enumerate}
+
+Los resultados analíticos y modelos calibrados se consolidan en una arquitectura de software desacoplada, donde el motor estadístico en lenguaje R compila un contrato de datos estructurado en formato JSON que abastece un microservicio en Python/Flask y un tablero de control web interactivo (\textit{dashboard}) para la divulgación científica y la toma de decisiones informada.

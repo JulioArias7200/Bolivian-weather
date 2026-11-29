@@ -1,0 +1,108 @@
+\section{Arquitectura del Sistema y Pipeline Tecnológico}
+
+Para garantizar un rendimiento computacional óptimo, portabilidad multiplataforma y desacoplamiento estructural, el sistema se diseñó bajo una arquitectura en tres capas: capa de ingesta y minería analítica en R, capa de contrato de datos JSON, y capa de microservicios web y presentación interactiva en Python/Flask.
+
+\subsection{Diagrama de Flujo y Arquitectura Desacoplada}
+
+En la Figura \ref{fig:arquitectura_flujo} se presenta el flujo integral del procesamiento de datos y la interacción entre subsistemas.
+
+\begin{figure}[htbp]
+\centering
+\caption{Diagrama Arquitectónico del Sistema Híbrido Desacoplado (R Analytics + JSON Contract + Flask Dashboard)}
+\label{fig:arquitectura_flujo}
+\begin{tikzpicture}[node distance=1.6cm, auto,
+    block/.style={rectangle, draw=primaryblue, fill=lightgray, rounded corners, text width=4.8cm, text centered, minimum height=1.1cm, font=\small\bfseries},
+    data/.style={cylinder, draw=accentorange, fill=orange!10, text width=3.4cm, text centered, minimum height=1.1cm, font=\small\bfseries, shape border rotate=90},
+    web/.style={rectangle, draw=accentgreen, fill=green!10, rounded corners, text width=4.0cm, text centered, minimum height=1.1cm, font=\small\bfseries},
+    line/.style={draw=secondaryblue, -{Latex[length=3mm]}, thick}
+]
+
+    % Nodos de Ingesta y Datos
+    \node [data] (data_era5) {Reanálisis ERA5\\Copernicus API};
+    \node [data, right=1.2cm of data_era5] (data_csv) {Dataset Histórico\\La Paz (2015--2026)};
+    
+    % Nodo de Motor Analítico R
+    \node [block, below=1.2cm of $(data_era5)!0.5!(data_csv)$] (r_engine) {Motor Analítico R\\{\footnotesize \texttt{procesar\_anomalias.R}}\\STL, Tukey, LOF, GMM, HW};
+    
+    % Nodo Contrato JSON
+    \node [data, below=1.2cm of r_engine] (json_contract) {Contrato JSON\\{\scriptsize \texttt{anomalias\_clima.json}}};
+    
+    % Nodo Backend Flask
+    \node [web, below=1.2cm of json_contract] (flask_backend) {Microservicio Flask\\(\texttt{app.py})\\REST API Endpoints};
+    
+    % Nodos Frontend
+    \node [web, left=1.0cm of flask_backend] (client_charts) {Chart.js v4.4\\Capas Interactivas};
+    \node [web, right=1.0cm of flask_backend] (client_ui) {Dashboard Web UI\\Paneles KPI y Filtros};
+
+    % Conexiones
+    \path [line] (data_era5) -- (r_engine);
+    \path [line] (data_csv) -- (r_engine);
+    \path [line] (r_engine) -- node [right, font=\footnotesize\itshape] {Serialización}(json_contract);
+    \path [line] (json_contract) -- node [right, font=\footnotesize\itshape] {Consumo REST}(flask_backend);
+    \path [line] (flask_backend) -- (client_charts);
+    \path [line] (flask_backend) -- (client_ui);
+
+\end{tikzpicture}
+\figurenote{Flujo desacoplado: El motor analítico en R procesa los 4,344 registros y ejecuta los algoritmos de detección (Tukey, STL, Holt-Winters, LOF y GMM), serializando el estado en un archivo JSON que el servidor Flask expone vía REST sin latencia de recálculo.}
+\end{figure}
+
+\subsection{Especificación del Contrato de Datos JSON}
+
+El documento \texttt{anomalias\_clima\_bolivia.json} establece la interfaz formal entre el entorno analítico y la aplicación web:
+\begin{enumerate}
+    \item \texttt{summary:} Metadatos de la corrida (4,344 observaciones, fechas límite 2015-01-01 a 2026-11-22, conteo de anomalías y extremos térmicos).
+    \item \texttt{tukey\_thresholds:} Cuartiles $Q_1$, $Q_3$, rango $\text{IQR}$ y barreras leve ($23.45^\circ\text{C}$) y extrema ($26.90^\circ\text{C}$).
+    \item \texttt{thermal\_shock\_threshold:} Umbral crítico de oscilación térmica intradiaria ($\Delta T \ge 15.0^\circ\text{C}$).
+    \item \texttt{forecast:} Arreglo estructurado de 14 días proyectados con estimación puntual $\hat{Y}_{t+h}$ y bandas de confianza al 80\% y 95\%.
+    \item \texttt{timeseries:} Matriz completa de 4,344 registros diarios con los campos \texttt{date}, \texttt{tmax}, \texttt{tmin}, \texttt{tmean}, \texttt{amplitude}, \texttt{humidity}, \texttt{precipitation}, \texttt{is\_heatwave}, \texttt{is\_thermal\_shock}, \texttt{lof\_score} y \texttt{gmm\_cluster}.
+\end{enumerate}
+
+\subsection{Endpoints de la API RESTful en Flask}
+
+El microservicio implementa cinco rutas HTTP de consulta:
+\begin{itemize}
+    \item \texttt{GET /}: Sirve la interfaz gráfica interactiva del tablero web.
+    \item \texttt{GET /api/summary}: Retorna los indicadores agregados y umbrales de atipicidad.
+    \item \texttt{GET /api/timeseries}: Retorna la serie cronológica con parámetros de filtrado (\texttt{?start=YYYY-MM-DD\&end=YYYY-MM-DD}).
+    \item \texttt{GET /api/anomalies}: Filtra y entrega únicamente las fechas marcadas como olas de calor, choques térmicos o atípicos LOF.
+    \item \texttt{GET /api/forecast}: Retorna la proyección a 14 días con bandas probabilísticas.
+    \item \texttt{GET /api/all}: Retorna el árbol completo del JSON para renderizado inmediato en el cliente.
+\end{itemize}
+
+Esta separación física garantiza que las peticiones al panel de control se resuelvan en menos de 50 milisegundos, aislando por completo la pesada carga computacional del motor de R de la capa de experiencia de usuario.
+
+\subsection{Interfaz Gráfica de Usuario y Dashboard Analítico Multi-Temporal}
+
+Para transformar los modelos algorítmicos en herramientas de decisión accionables y de acceso universal, se desarrolló una aplicación web interactiva de alto rendimiento implementada en HTML5, CSS3, JavaScript modular y Chart.js v4.4, servida mediante el microservicio Flask. La interfaz traslada el contrato de datos JSON serializado por el motor analítico en R hacia paneles visuales dinámicos que operan en el navegador sin requerir recálculos en el servidor.
+
+En la Figura \ref{fig:dashboard_principal_horas} se presenta la consola principal de monitoreo del sistema configurada para el análisis intradiario.
+
+\begin{figure}[htbp]
+\centering
+\caption{Consola de Monitoreo Interactivo en Tiempo Real: Panel de Indicadores Clave (KPIs), Barra de Granularidad Temporal y Perfil Horario Intradiario del Episodio Récord (22 de Noviembre de 2026)}
+\label{fig:dashboard_principal_horas}
+\includegraphics[width=0.95\linewidth]{figuras/capt3.png}
+\figurenote{Vista superior del dashboard web. En la franja superior se despliegan cuatro tarjetas KPI que alertan sobre la anomalía térmica actual ($+4.6^\circ\text{C}$ sobre el promedio histórico de $18.8^\circ\text{C}$), el régimen GMM activo (\textit{Ola de Calor Seca}), el estado crítico de choque térmico y la temperatura máxima absoluta registrada. En la sección central, la barra de herramientas permite conmutar instantáneamente entre escalas temporales (\texttt{Horas}, \texttt{Días}, \texttt{Semanas}, \texttt{Meses} y \texttt{Años}), mostrando a la izquierda el ciclo diurno solar del 22 de noviembre de 2026 con pico cenital de $23.4^\circ\text{C}$ a las 14:00, mínimo de $8.2^\circ\text{C}$ a las 06:00, amplitud $\Delta T = 15.2^\circ\text{C}$ y desecación de humedad por debajo del 20\%, y a la derecha el panel de proyección adaptativa Holt-Winters a 14 días.}
+\end{figure}
+
+El sistema proporciona una capacidad analítica multi-escalar que permite a los investigadores y autoridades examinar el comportamiento atmosférico desde resoluciones horarias hasta tendencias decenales. En la Figura \ref{fig:dashboard_semanal} se ilustra el módulo de agregación semanal configurado para un horizonte de 52 semanas consecutivas (un año meteorológico completo).
+
+\begin{figure}[htbp]
+\centering
+\caption{Módulo de Filtrado y Agregación Multi-Temporal: Evolución Semanal de Temperaturas en La Paz para un Horizonte de 52 Semanas}
+\label{fig:dashboard_semanal}
+\includegraphics[width=0.88\linewidth]{figuras/capt1.png}
+\figurenote{Visualización multi-serie por semanas epidemiológicas/climatológicas. La serie sintetiza 365 días en 52 puntos de agregación, presentando en línea azul continua la media semanal de temperatura máxima, en línea punteada roja el pico térmico absoluto alcanzado en cada semana, y en línea celeste la media semanal de mínimas. Se observa con nitidez el patrón estacional andino y el violento repunte térmico hacia las semanas 44 a 47 (noviembre de 2026).}
+\end{figure}
+
+Asimismo, el tablero web traslada directamente los algoritmos multivariados y de descomposición temporal a elementos gráficos interactivos accesibles para el usuario no experto. En la Figura \ref{fig:dashboard_amplitud_stl} se exponen las tarjetas especializadas de monitoreo bioclimático y tendencia estructural.
+
+\begin{figure}[htbp]
+\centering
+\caption{Paneles Analíticos Interactivos de Monitoreo Bioclimático: Detección Continua de Choque Térmico Diurno ($\Delta T \ge 15.0^\circ\text{C}$) y Componente de Tendencia Secular STL (Loess)}
+\label{fig:dashboard_amplitud_stl}
+\includegraphics[width=0.95\linewidth]{figuras/capt2.png}
+\figurenote{Paneles de control bioclimático. Izquierda: Monitoreo intradiario de la amplitud térmica ($\Delta T = T_{\max} - T_{\min}$) con línea de umbral crítico en $15.0^\circ\text{C}$ y marcadores rojos que delimitan los eventos agudos de choque térmico en los últimos meses de 2026. Derecha: Visualización de la componente de tendencia extraída mediante el algoritmo STL con ponderación robusta Loess, evidenciando la deriva secular de calentamiento (+0.8$^\circ\text{C}$) en la cuenca metropolitana de La Paz.}
+\end{figure}
+
+La sincronización en tiempo real entre estos paneles y la capa de filtrado permite evaluar tanto la micro-escala horaria de los eventos extremos como su persistencia a mediano plazo, consolidando una plataforma integral de minería de datos climatológicos al servicio de la gestión de riesgos ambientales.

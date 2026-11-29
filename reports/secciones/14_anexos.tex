@@ -1,0 +1,103 @@
+\section{Anexos y Fragmentos de Código Fuente}
+
+A continuación se presentan los fragmentos de código fuente esenciales del sistema analítico para garantizar su completa reproducibilidad.
+
+\subsection{Anexo A: Pipeline de Detección de Anomalías y Descomposición en R}
+
+El siguiente extracto del script \texttt{procesar\_anomalias.R} ejecuta el cálculo de los umbrales de Tukey, la amplitud térmica, la descomposición STL y el pronóstico de Holt-Winters:
+
+\begin{lstlisting}[language=R, caption={Pipeline Analítico en Lenguaje R (procesar\_anomalias.R)}]
+# 1. Criterio de Tukey para Deteccion de Olas de Calor
+q1_tmax <- quantile(df$tmax, 0.25, na.rm = TRUE)
+q3_tmax <- quantile(df$tmax, 0.75, na.rm = TRUE)
+iqr_tmax <- q3_tmax - q1_tmax
+
+tukey_upper_mild <- q3_tmax + 1.5 * iqr_tmax     # 23.45 C
+tukey_upper_extreme <- q3_tmax + 3.0 * iqr_tmax  # 26.90 C
+df$is_heatwave <- df$tmax >= tukey_upper_mild
+
+# 2. Amplitud Termica Diurna y Choque Termico
+df$amplitude <- df$tmax - df$tmin
+umbral_choque <- 15.0 # Gradiente termico diurno critico
+df$is_thermal_shock <- df$amplitude >= umbral_choque
+
+# 3. Descomposicion Estacional STL (Frecuencia Anual m = 365)
+ts_tmax <- ts(df$tmax, frequency = 365, start = c(2015, 1))
+stl_res <- stl(ts_tmax, s.window = "periodic", robust = TRUE)
+
+# 4. Pronostico Holt-Winters a 14 dias con intervalos al 95%
+hw_model <- HoltWinters(ts_tmax, gamma = FALSE) # Modelo aditivo
+hw_forecast <- predict(hw_model, n.ahead = 14, 
+                       prediction.interval = TRUE, level = 0.95)
+\end{lstlisting}
+
+\subsection{Anexo B: Microservicio Flask y Rutas RESTful}
+
+El script \texttt{app.py} define el servidor WSGI que gestiona las peticiones y sirve el tablero interactivo:
+
+\begin{lstlisting}[language=Python, caption={Definicion de Rutas en Flask (app.py)}]
+from flask import Flask, jsonify, render_template, request
+import json, os
+
+app = Flask(__name__)
+DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "anomalias_clima_bolivia.json")
+
+def load_data():
+    with open(DATA_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+@app.route("/")
+def index():
+    return render_template("dashboard.html")
+
+@app.route("/api/summary")
+def get_summary():
+    data = load_data()
+    return jsonify({
+        "summary": data.get("summary"),
+        "tukey_thresholds": data.get("tukey_thresholds"),
+        "thermal_shock_threshold": data.get("thermal_shock_threshold")
+    })
+
+@app.route("/api/timeseries")
+def get_timeseries():
+    data = load_data()
+    ts = data.get("timeseries", [])
+    start = request.args.get("start")
+    end = request.args.get("end")
+    if start and end:
+        ts = [d for d in ts if start <= d["date"] <= end]
+    return jsonify({"total": len(ts), "data": ts})
+\end{lstlisting}
+
+\subsection{Anexo C: Esquema del Contrato de Datos JSON}
+
+Estructura del documento \texttt{anomalias\_clima\_bolivia.json} utilizado para el desacoplamiento entre R y Flask:
+
+\begin{lstlisting}[language=json, caption={Fragmento del Esquema JSON}]
+{
+  "summary": {
+    "total_days": 4344,
+    "start_date": "2015-01-01",
+    "end_date": "2026-11-22",
+    "heatwave_days": 3,
+    "thermal_shock_days": 142
+  },
+  "tukey_thresholds": {
+    "q1": 17.7,
+    "q3": 20.0,
+    "iqr": 2.3,
+    "upper_mild": 23.45,
+    "upper_extreme": 26.90
+  },
+  "thermal_shock_threshold": 15.0,
+  "forecast": [
+    {
+      "date": "2026-11-23",
+      "predicted_tmax": 21.8,
+      "lower_95": 19.4,
+      "upper_95": 24.2
+    }
+  ]
+}
+\end{lstlisting}

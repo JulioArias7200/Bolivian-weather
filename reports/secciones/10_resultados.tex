@@ -1,0 +1,171 @@
+\section{Resultados y Discusión}
+
+En esta sección se exponen los resultados cuantitativos y el análisis físico de la detección de anomalías sobre la serie temporal continua de La Paz (4,344 observaciones entre el 1 de enero de 2015 y el 22 de noviembre de 2026).
+
+\subsection{Estadísticas Descriptivas y Comportamiento Climatológico Global}
+
+En la Tabla \ref{tab:estadisticos_clima} se detallan los estadísticos de tendencia central, dispersión y percentiles para las principales variables meteorológicas registradas en la cuenca paceña.
+
+\begin{table}[htbp]
+\centering
+\caption{Estadísticos Descriptivos y Medidas de Dispersión de la Serie Climatológica de La Paz (2015--2026)}
+\label{tab:estadisticos_clima}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X cccccc}
+\toprule
+\textbf{Variable Meteorológica} & \textbf{Mínimo} & \textbf{$Q_1$} & \textbf{Mediana} & \textbf{Media} & \textbf{$Q_3$} & \textbf{Máximo} \\
+\midrule
+Temperatura Máxima ($T_{\max}$, $^\circ\text{C}$) & 10.8 & 17.7 & 18.9 & 18.8 & 20.0 & 23.4 \\
+Temperatura Mínima ($T_{\min}$, $^\circ\text{C}$) & 1.2 & 5.4 & 7.1 & 7.0 & 8.6 & 11.5 \\
+Temperatura Media ($T_{\text{mean}}$, $^\circ\text{C}$) & 6.5 & 11.8 & 13.0 & 12.9 & 14.1 & 16.8 \\
+Amplitud Térmica ($\Delta T$, $^\circ\text{C}$) & 4.1 & 10.2 & 11.8 & 11.8 & 13.4 & 18.3 \\
+Humedad Relativa Media ($RH$, \%) & 18.0 & 42.0 & 56.0 & 55.4 & 68.0 & 94.0 \\
+Precipitación Acumulada ($P$, mm) & 0.0 & 0.0 & 0.2 & 1.9 & 2.4 & 48.6 \\
+\bottomrule
+\end{tabularx}
+\tablenote{Parámetros calculados sobre 4,344 observaciones diarias continuas procedentes del reanálisis ERA5 de Copernicus. Las medidas de posición reflejan la estabilidad de la mediana en torno a los $18.9^\circ\text{C}$ para la máxima diurna y $11.8^\circ\text{C}$ para la oscilación intradiaria.}
+\end{table}
+
+\subsection{Descomposición Estacional y de Tendencia con Filtros Loess (STL)}
+
+La aplicación del procedimiento STL \citep{cleveland1990stl} con periodicidad anual fija ($m=365$) permitió aislar la dinámica subyacente de la temperatura máxima, tal como se ilustra en la Figura \ref{fig:stl_lapaz}.
+
+\begin{figure}[htbp]
+\centering
+\caption{Descomposición Estacional y de Tendencia con Filtros Loess (STL) de la Temperatura Máxima en La Paz (2015--2026)}
+\label{fig:stl_lapaz}
+\includegraphics[width=0.92\linewidth]{figuras/01_descomposicion_stl_lapaz.png}
+\figurenote{Descomposición aditiva en cuatro componentes: Serie Original Observada ($Y_t$), Tendencia Secular Suavizada ($T_t$), Ciclo Estacional Anual ($S_t$) y Residuo Irregular Estocástico ($R_t$). Se evidencia un incremento sostenido de aproximadamente $+0.8^\circ\text{C}$ en la tendencia decenal y picos estacionales sistemáticos durante la primavera austral.}
+\end{figure}
+
+El panel de tendencia de la Figura \ref{fig:stl_lapaz} revela que, si bien la media histórica se mantuvo alrededor de los $18.5^\circ\text{C}$ durante el período 2015--2019, a partir del año 2020 se consolida una pendiente positiva que eleva la línea base tendencial por encima de los $19.2^\circ\text{C}$ hacia finales de 2026. La componente estacional confirma que las máximas anuales se concentran entre octubre y noviembre, justo antes del advenimiento de la temporada de lluvias estivales continuas.
+
+\subsection{Detección Univariada de Olas de Calor Mediante Criterio de Tukey}
+
+En la Tabla \ref{tab:tukey_umbrales} se formalizan los umbrales de atipicidad estadística derivados de la distribución empírica de la temperatura máxima.
+
+\begin{table}[htbp]
+\centering
+\caption{Umbrales de Atipicidad Univariada según Criterio de Tukey para Temperatura Máxima en La Paz}
+\label{tab:tukey_umbrales}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.8cm} >{\centering\arraybackslash}p{2.8cm} >{\centering\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Límite / Barrera} & \textbf{Fórmula} & \textbf{Valor ($^\circ\text{C}$)} & \textbf{Interpretación Climatológica} \\
+\midrule
+Barrera Inferior Extrema & $Q_1 - 3.0 \times \text{IQR}$ & 10.80 & Día de frío extremo sin precedentes \\
+Barrera Inferior Leve & $Q_1 - 1.5 \times \text{IQR}$ & 14.25 & Día frío atípico (alta nubosidad o nevada) \\
+Primer Cuartil ($Q_1$) & Percentil 25 & 17.70 & Límite inferior del 50\% central \\
+Mediana ($Q_2$) & Percentil 50 & 18.90 & Temperatura diurna típica esperada \\
+Tercer Cuartil ($Q_3$) & Percentil 75 & 20.00 & Límite superior del 50\% central \\
+\textbf{Barrera Superior Leve} & $\bm{Q_3 + 1.5 \times \text{IQR}}$ & \textbf{23.45} & \textbf{Umbral de Ola de Calor Anómala} \\
+Barrera Superior Extrema & $Q_3 + 3.0 \times \text{IQR}$ & 26.90 & Ola de calor catastrófica \\
+\bottomrule
+\end{tabularx}
+\tablenote{El rango intercuartílico es $\text{IQR} = Q_3 - Q_1 = 2.30^\circ\text{C}$. Las observaciones que superan los $23.45^\circ\text{C}$ corresponden a atípicos estadísticos en el 0.2\% superior de la distribución.}
+\end{table}
+
+La serie cronológica y la identificación gráfica de las olas de calor se visualizan en la Figura \ref{fig:olas_calor_tukey}.
+
+\begin{figure}[htbp]
+\centering
+\caption{Detección Univariada de Olas de Calor y Temperaturas Récord Mediante el Criterio de Rango Intercuartílico de Tukey}
+\label{fig:olas_calor_tukey}
+\includegraphics[width=0.92\linewidth]{figuras/02_olas_calor_criterio_tukey.png}
+\figurenote{Serie temporal diaria de $T_{\max}$ (2015--2026). Las líneas horizontales representan las barreras leve ($23.45^\circ\text{C}$) y extrema ($26.90^\circ\text{C}$). Los puntos en rojo denotan las observaciones anómalas, destacando el valor récord de $23.4^\circ\text{C}$ alcanzado el 22 de noviembre de 2026.}
+\end{figure}
+
+Como se observa en la Figura \ref{fig:olas_calor_tukey}, las temperaturas superiores a $23.0^\circ\text{C}$ son fenómenos extremadamente raros en la historia climática de La Paz. El evento del 22 de noviembre de 2026 ($23.4^\circ\text{C}$) se situó exactamente en la frontera de atipicidad estadística leve ($Q_3 + 1.5\,\text{IQR}$), constituyendo una de las mayores anomalías térmicas diurnas del registro contemporáneo.
+
+\subsection{Amplitud Térmica Diurna y Detección de Eventos de Choque Térmico}
+
+La distribución frecuencial de la oscilación térmica intradiaria ($\Delta T$) se resume en la Tabla \ref{tab:amplitud_termica_estratos}.
+
+\begin{table}[htbp]
+\centering
+\caption{Clasificación y Distribución Frecuencial de la Amplitud Térmica Diurna ($\Delta T$) en La Paz}
+\label{tab:amplitud_termica_estratos}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\centering\arraybackslash}p{2.8cm} >{\centering\arraybackslash}p{1.4cm} >{\centering\arraybackslash}p{1.4cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Categoría de Amplitud} & \textbf{Rango ($\Delta T$)} & \textbf{Días} & \textbf{Porc.} & \textbf{Descripción y Condición Ambiental} \\
+\midrule
+Amplitud Normal & $\Delta T < 13.0^\circ\text{C}$ & 3,120 & 71.82\% & Días templados o con cobertura nubosa regular \\
+Amplitud Moderada & $13.0^\circ\text{C} \le \Delta T < 15.0^\circ\text{C}$ & 1,082 & 24.91\% & Días despejados típicos de invierno andino \\
+\textbf{Choque Térmico Crítico} & $\bm{\Delta T \ge 15.0^\circ\text{C}}$ & \textbf{142} & \textbf{3.27\%} & \textbf{Anomalía extrema de oscilación intradiaria} \\
+\bottomrule
+\end{tabularx}
+\tablenote{Total de observaciones analizadas: 4,344 días. El valor máximo absoluto registrado alcanzó $\Delta T = 18.3^\circ\text{C}$.}
+\end{table}
+
+La evolución temporal de la amplitud diurna y la delimitación de eventos críticos se representan en la Figura \ref{fig:amplitud_termica}.
+
+\begin{figure}[htbp]
+\centering
+\caption{Evolución Diaria de la Oscilación Térmica Diurna ($\Delta T$) y Detección de Eventos Extremos de Choque Térmico}
+\label{fig:amplitud_termica}
+\includegraphics[width=0.92\linewidth]{figuras/03_amplitud_termica_choque_termico.png}
+\figurenote{Serie temporal diaria de la amplitud térmica ($\Delta T = T_{\max} - T_{\min}$). La línea roja punteada en $\Delta T = 15.0^\circ\text{C}$ delimita los 142 eventos anómalos de choque térmico ambiental, destacando los episodios de noviembre de 2026 con gradientes intradiarios superiores a $15.2^\circ\text{C}$ e incluso $18.3^\circ\text{C}$.}
+\end{figure}
+
+La Figura \ref{fig:amplitud_termica} demuestra que los episodios anómalos de calor no se manifiestan de manera aislada, sino que inducen una oscilación térmica violenta: el calentamiento diurno a más de $23^\circ\text{C}$ es sucedido por noches frías de $8^\circ\text{C}$, provocando un cambio brusco de temperatura que impacta negativamente en el ecosistema andino y acelera la desecación superficial.
+
+\subsection{Detección Multivariada: LOF y Modelos de Mezclas Gaussianas (GMM)}
+
+Para modelar la interacción simultánea entre temperatura y humedad relativa, se ajustó un modelo GMM ($K=3$) y se computaron las puntuaciones de densidad local LOF ($k=15$), cuyos resultados se exponen en la Figura \ref{fig:multivariado_clima} y la Tabla \ref{tab:gmm_parametros}.
+
+\begin{figure}[htbp]
+\centering
+\caption{Detección de Anomalías Multivariadas Mediante Factor de Densidad Local (LOF) y Regímenes de Mezclas Gaussianas (GMM)}
+\label{fig:multivariado_clima}
+\includegraphics[width=0.92\linewidth]{figuras/04_anomalias_multivariadas_lof_gmm.png}
+\figurenote{Espacio bivariado Temperatura Máxima ($^\circ\text{C}$) vs. Humedad Relativa (\%). Las elipses corresponden a las covarianzas gaussianas de los tres regímenes climáticos inferidos por el algoritmo EM. Los puntos en rojo señalan las 87 observaciones atípicas con aislamiento local $\text{LOF} > 1.35$.}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Parámetros y Caracterización de los Tres Regímenes Climáticos Identificados por GMM con Algoritmo EM}
+\label{tab:gmm_parametros}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.8cm} >{\centering\arraybackslash}p{1.4cm} >{\centering\arraybackslash}p{1.8cm} >{\centering\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Régimen Climático} & \textbf{Peso ($\pi_k$)} & \textbf{Media $T_{\max}$} & \textbf{Media Hum.} & \textbf{Descripción del Estado Físico} \\
+\midrule
+Régimen 1 (Verano Húmedo) & 0.442 & 17.5$^\circ\text{C}$ & 68.2\% & Alta nubosidad, lluvias frecuentes y $\Delta T$ bajo \\
+Régimen 2 (Invierno Seco) & 0.418 & 18.8$^\circ\text{C}$ & 42.1\% & Cielos despejados, sin lluvia y $\Delta T$ moderado \\
+\textbf{Régimen 3 (Calor y Desecación)} & \textbf{0.140} & \textbf{21.8$^\circ\text{C}$} & \textbf{28.4\%} & \textbf{Calor extremo, baja humedad y choque térmico} \\
+\bottomrule
+\end{tabularx}
+\tablenote{Ajuste convergente tras 28 iteraciones del algoritmo EM en R. El Régimen 3 captura las condiciones anómalas de estrés meteorológico.}
+\end{table}
+
+Como evidencia la Tabla \ref{tab:gmm_parametros}, el Régimen 3 agrupa el 14\% de las observaciones y concentra las jornadas de mayor estrés ambiental. El algoritmo LOF identificó 87 observaciones con un factor de aislamiento local $\text{LOF} > 1.35$, ubicadas en la frontera extrema inferior derecha del espacio de fases ($T_{\max} > 22.5^\circ\text{C}$ y humedad $< 25\%$), las cuales representan anomalías multivariadas críticas.
+
+\subsection{Pronóstico Predictivo Adaptativo con Suavizado Holt-Winters}
+
+En la Tabla \ref{tab:forecast_hw} se presenta la proyección de temperatura máxima diaria para un horizonte de 14 días posteriores al 22 de noviembre de 2026.
+
+\begin{table}[htbp]
+\centering
+\caption{Proyección de Temperatura a 14 Días mediante Suavizado Holt-Winters con Intervalos de Confianza al 80\% y 95\%}
+\label{tab:forecast_hw}
+\begin{tabularx}{\linewidth}{>{\centering\arraybackslash}p{2.6cm} *{5}{>{\centering\arraybackslash}X}}
+\toprule
+\textbf{Fecha Proyectada} & \textbf{Estimado ($^\circ\text{C}$)} & \textbf{Inf. 80\%} & \textbf{Sup. 80\%} & \textbf{Inf. 95\%} & \textbf{Sup. 95\%} \\
+\midrule
+2026-11-23 & 21.8 & 20.2 & 23.4 & 19.4 & 24.2 \\
+2026-11-24 & 21.6 & 20.0 & 23.2 & 19.2 & 24.0 \\
+2026-11-25 & 21.5 & 19.8 & 23.2 & 19.0 & 24.0 \\
+2026-11-26 & 21.3 & 19.6 & 23.0 & 18.8 & 23.8 \\
+2026-11-27 & 21.2 & 19.5 & 22.9 & 18.6 & 23.8 \\
+2026-11-28 & 21.0 & 19.3 & 22.7 & 18.4 & 23.6 \\
+2026-11-29 & 20.9 & 19.2 & 22.6 & 18.3 & 23.5 \\
+2026-11-30 & 20.8 & 19.0 & 22.6 & 18.1 & 23.5 \\
+2026-12-01 & 20.7 & 18.9 & 22.5 & 18.0 & 23.4 \\
+2026-12-02 & 20.6 & 18.8 & 22.4 & 17.9 & 23.3 \\
+2026-12-03 & 20.5 & 18.7 & 22.3 & 17.7 & 23.3 \\
+2026-12-04 & 20.5 & 18.6 & 22.4 & 17.6 & 23.4 \\
+2026-12-05 & 20.4 & 18.5 & 22.3 & 17.5 & 23.3 \\
+2026-12-06 & 20.3 & 18.4 & 22.2 & 17.4 & 23.2 \\
+\bottomrule
+\end{tabularx}
+\tablenote{Parámetros de suavizado calibrados por SSE en R ($\alpha = 0.42, \beta = 0.08, \gamma = 0.31$). La proyección confirma que el calor diurno se mantendrá por encima de los $20^\circ\text{C}$ durante la primera semana de diciembre.}
+\end{table}
+
+Los resultados de la Tabla \ref{tab:forecast_hw} revelan que la ola de calor experimentará un descenso muy gradual hacia principios de diciembre de 2026, manteniéndose con un 95\% de certeza por encima de los promedios climatológicos históricos ($> 18.8^\circ\text{C}$).

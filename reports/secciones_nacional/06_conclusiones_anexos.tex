@@ -1,0 +1,40 @@
+\section{Conclusiones y Trabajo Futuro}
+
+\subsection{Conclusiones}
+\begin{enumerate}
+    \item Se logró escalar exitosamente el estudio base de La Paz hacia una plataforma nacional que abarca los \textbf{9 departamentos y 343 municipios de Bolivia}, manteniendo independencia cartográfica mediante archivos GeoJSON propios alojados localmente.
+    \item La integración entre \textbf{Open-Meteo}, el motor estadístico en \textbf{R} y el servidor web en \textbf{Python/Flask} demostró ser viable y eficiente: al preprocesar las series en archivos JSON individuales por municipio, el tablero web responde de manera inmediata y es apto para despliegue en Render.
+    \item En la comparación de modelos sobre series multianuales ($10$--$11$ años), \textbf{SARIMA} demostró mayor capacidad para capturar la estacionalidad climática en $6$ de las $9$ capitales departamentales, mientras que \textbf{ETS} resultó ser el enfoque más versátil para el pronóstico semanal multivariado a $7$ días.
+    \item La visualización compuesta sobre mapa satelital con nubes suaves, viento en movimiento, isolíneas y meteograma sincronizado facilita la interpretación espacial y temporal de los pronósticos para usuarios no especialistas.
+\end{enumerate}
+
+\subsection{Limitaciones y Trabajo Futuro}
+\begin{itemize}
+    \item \textbf{Profundidad histórica en municipios no capitales:} Actualmente las $9$ capitales cuentan con $10$--$11$ años de historia ($2016$--$2026$) y los $334$ municipios restantes con la gestión $2026$; como trabajo futuro se recomienda completar en segundo plano la descarga descendente hasta $1940$ para habilitar la evaluación \textit{SARIMA} mensual en los $343$ municipios.
+    \item \textbf{Validación con estaciones físicas locales:} Aunque el reanálisis ERA5 de Open-Meteo ofrece cobertura homogénea en todo el territorio nacional, contrastar los pronósticos con estaciones automáticas del SENAMHI permitirá calibrar sesgos locales en valles cerrados y alta montaña.
+\end{itemize}
+
+\appendix
+\section{Anexo: Estructura Principal de Archivos y Endpoints}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Resumen de Módulos Implementados y Rutas API del Sistema}
+\label{tab:anexo_modulos}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Componente / Ruta} & \textbf{Función Principal en el Sistema} \\
+\midrule
+\path{construir_cartografia_propia.py} & Genera los límites propios (9 deptos y 343 municipios) en EPSG:4326. \\
+\path{descargar_bolivia_municipios.py} & Descarga por lotes y gestión desde Open-Meteo (11 variables). \\
+\path{descargar_malla_animada.py} & Descarga pronóstico horario a 7 días (56 cuadros $\times$ 343 municipios). \\
+\path{procesar_series_departamentos.R} & Ejecuta STL, LM, Holt-Winters, ETS, SARIMA y Tukey exportando JSON. \\
+\path{app.py} & Servidor Flask con \texttt{Gunicorn/gevent}, compresión y lectura de JSON. \\
+\texttt{GET /api/geojson/municipios} & Entrega los 343 polígonos municipales con KPIs de R. \\
+\texttt{GET /api/serie/<depto>/<muni>} & Retorna histórico, STL, métricas y pronósticos del municipio. \\
+\texttt{GET /api/animacion/semanal} & Sirve la malla semanal de 56 cuadros para el mapa animado. \\
+\bottomrule
+\end{tabularx}
+\end{table}
