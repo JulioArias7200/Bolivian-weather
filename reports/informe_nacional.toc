@@ -14,9 +14,9 @@
 \contentsline {subsection}{\numberline {4.2}Composición de Mapas Realistas, Streamlines y Eficiencia en Render}{5}{subsection.4.2}%
 \contentsline {section}{\numberline {5}Resultados y Hallazgos}{5}{section.5}%
 \contentsline {subsection}{\numberline {5.1}Perfil Térmico de los 9 Departamentos (343 Municipios)}{5}{subsection.5.1}%
-\contentsline {subsection}{\numberline {5.2}Desempeño Comparativo de Modelos en las 9 Capitales}{5}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.2}Desempeño Comparativo de Modelos en las 9 Capitales}{7}{subsection.5.2}%
 \contentsline {subsection}{\numberline {5.3}Hallazgos Metodológicos y Técnicos}{7}{subsection.5.3}%
-\contentsline {section}{\numberline {6}Conclusiones y Trabajo Futuro}{8}{section.6}%
-\contentsline {subsection}{\numberline {6.1}Conclusiones}{8}{subsection.6.1}%
-\contentsline {subsection}{\numberline {6.2}Limitaciones y Trabajo Futuro}{8}{subsection.6.2}%
-\contentsline {section}{\numberline {A}Anexo: Estructura Principal de Archivos y Endpoints}{9}{appendix.Alph1}%
+\contentsline {subsection}{\numberline {5.4}Evidencia Visual de Consulta Municipal y Simulación a 7 Días}{8}{subsection.5.4}%
+\contentsline {section}{\numberline {6}Conclusiones y Trabajo Futuro}{9}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Conclusiones}{9}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Limitaciones y Trabajo Futuro}{9}{subsection.6.2}%

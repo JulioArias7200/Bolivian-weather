@@ -14,3 +14,30 @@ Para ofrecer una lectura meteorológica clara en una sola vista sin sobrecargar 
     \item \textbf{Optimización de \textit{Streamlines} de Viento:} en lugar de recalcular interpolación IDW sobre los $343$ municipios en cada cuadro de animación, el cliente precalcula una grilla vectorial $(u, v)$ de $40\times40$ al cambiar de hora y aplica interpolación bilineal rápida para animar $550$ partículas con estela progresiva (\texttt{destination-in} con retención del $90\%$), manteniendo fluidez visual sin consumo adicional de CPU o ancho de banda en Render.
     \item \textbf{Modos de Inspección y Sincronización:} permite alternar hacia polígonos municipales coloreados, mapa de calor térmico, isolíneas (\textit{Marching Squares}) y lluvia. Al deslizar la línea de tiempo, se actualizan simultáneamente la ventana emergente (\textit{popup}) del municipio seleccionado, la tarjeta de temperatura y la línea guía del \textit{Meteograma Semanal} en Plotly.
 \end{itemize}
+
+Las Figuras \ref{fig:capa_realista} y \ref{fig:capas_modos} muestran las distintas capas implementadas en la plataforma desplegada en \url{https://bolivian-weather.onrender.com/}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\linewidth]{figuras_nacional/mapa_nubes_lluvia_viento.png}
+\caption{Vista Realista Combinada sobre mapa satelital con nubes, precipitación, viento e íconos capitalinos.}
+\label{fig:capa_realista}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figuras_nacional/mapa2geometrico.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figuras_nacional/mapa3calor.png}
+\end{minipage}\\[0.25cm]
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figuras_nacional/mapa4viento.png}
+\end{minipage}
+\caption{Modos de inspección en el visor web: polígonos de los 343 municipios (sup. izq.), mapa de calor IDW (sup. der.) y líneas de corriente de viento \textit{Streamlines} (inf.).}
+\label{fig:capas_modos}
+\end{figure}

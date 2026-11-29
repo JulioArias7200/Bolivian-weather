@@ -41,10 +41,9 @@ En las $9$ capitales departamentales (con series históricas continuas de $3{,}6
 \begin{table}[htbp]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4pt}
 \caption{Comparación de Error (RMSE en $^\circ$C) de Modelos en las 9 Capitales Departamentales}
 \label{tab:rmse_capitales}
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.3cm} ccccc >{\raggedright\arraybackslash}X}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l c c c c c l @{}}
 \toprule
 \textbf{Capital} & \textbf{Días} & \textbf{Reg. Lin.} & \textbf{Holt-W.} & \textbf{ETS} & \textbf{SARIMA} & \textbf{Mejor Modelo} \\
 \midrule
@@ -58,7 +57,7 @@ Santa Cruz & 3668 & 3.039 & 1.654 & \textbf{1.556} & 2.226 & ETS \\
 Trinidad & 3986 & 1.938 & 1.157 & 1.037 & \textbf{0.968} & SARIMA \\
 Cobija & 3668 & 1.622 & 1.672 & 1.596 & \textbf{1.491} & SARIMA \\
 \bottomrule
-\end{tabularx}
+\end{tabular*}
 \end{table}
 
 \begin{figure}[htbp]
@@ -80,4 +79,23 @@ Cobija & 3668 & 1.622 & 1.672 & 1.596 & \textbf{1.491} & SARIMA \\
 \includegraphics[width=0.92\linewidth]{figuras_nacional/03_distribucion_modelos_343.png}
 \caption{Distribución de modelos seleccionados y alertas térmicas en los 343 municipios.}
 \label{fig:dist_343}
+\end{figure}
+
+\subsection{Evidencia Visual de Consulta Municipal y Simulación a 7 Días}
+Las Figuras \ref{fig:filtro_muni} y \ref{fig:sim_7d} ilustran el funcionamiento del filtro por fecha y municipio sobre los datos locales, así como el comportamiento del meteograma simulado para los próximos $7$ días.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figuras_nacional/mapaFiltrMunicipio.png}
+\caption{Consulta y filtrado de información climática por municipio.}
+\label{fig:filtro_muni}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figuras_nacional/simulado7D.png}
+\caption{Simulación de pronóstico semanal a 7 días (56 cuadros cada 3 horas).}
+\label{fig:sim_7d}
+\end{minipage}
 \end{figure}
