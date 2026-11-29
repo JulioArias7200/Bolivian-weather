@@ -374,11 +374,12 @@ def api_animacion_semanal():
 @app.route("/partials/depto-panel/<depto_slug>")
 def partial_depto_panel(depto_slug: str):
     resumen_depto = _leer_json(PROCESADO_DIR / depto_slug / "resumen_departamento.json")
-    catalogo = _leer_json(GEOJSON_DIR / "catalogo_municipios.json") or {"municipios": []}
+    catalogo = _leer_json(GEOJSON_DIR / "catalogo_municipios.json") or {"departamentos": [], "municipios": []}
     munis_cat = [m for m in catalogo.get("municipios", []) if m["depto_slug"] == depto_slug]
     return render_template(
         "partials/depto_panel.html",
         depto_slug=depto_slug,
+        departamentos=catalogo.get("departamentos", []),
         resumen_depto=resumen_depto,
         munis_catalogo=munis_cat,
     )

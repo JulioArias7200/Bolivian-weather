@@ -1,27 +1,75 @@
-// Bloque 1: Gráfica en Vivo por Rango de Fechas + 4 Gráficas de series_tiempo.pdf
+// Bloque 1: Gráfica en Vivo por Rango de Fechas (Multi-Municipio) + 4 Gráficas de series_tiempo.pdf
 (() => {
   let serieR = null;
-  let rangoData = null;
   let tabB1 = "rango";
   let rangoAnimTimer = null;
   let rangoPlaying = false;
   let deptoActivo = "la_paz";
   let muniActivo = "nuestra_senora_de_la_paz";
+  let comparados = [
+    { depto: "la_paz", muni: "nuestra_senora_de_la_paz" },
+  ];
+  let seriesRangoMap = {};
+
+  const PALETA = ["#f97316", "#38bdf8", "#22c55e", "#eab308", "#a855f7"];
 
   window.cargarBloque1Municipio = async (deptoSlug, muniSlug, dataR) => {
     deptoActivo = deptoSlug;
     muniActivo = muniSlug;
     serieR = dataR;
+    // Si solo había 1 municipio activo, reemplaza al cambiar; si hay varios comparados, mantiene la comparación
+    if (comparados.length <= 1) {
+      comparados = [{ depto: deptoSlug, muni: muniSlug }];
+    }
     await window.consultarRangoFechas();
     window.redibujarBloque1(tabB1);
   };
 
+  window.agregarAlComparador = async (deptoSlug, muniSlug) => {
+    if (!muniSlug) return;
+    const existe = comparados.some((c) => c.depto === deptoSlug && c.muni === muniSlug);
+    if (!existe) {
+      if (comparados.length >= 5) comparados.shift();
+      comparados.push({ depto: deptoSlug, muni: muniSlug });
+    }
+    await window.consultarRangoFechas();
+  };
+
+  window.quitarDelComparador = async (deptoSlug, muniSlug) => {
+    if (comparados.length <= 1) return;
+    comparados = comparados.filter((c) => !(c.depto === deptoSlug && c.muni === muniSlug));
+    await window.consultarRangoFechas();
+  };
+
+  function renderChips() {
+    const el = document.getElementById("comparador-chips");
+    if (!el) return;
+    el.innerHTML = comparados
+      .map((c, idx) => {
+        const color = PALETA[idx % PALETA.length];
+        const label = `${c.muni.replaceAll("_", " ")} (${c.depto.replaceAll("_", " ")})`;
+        return `<span class="pill" style="border-color:${color};display:inline-flex;align-items:center;gap:6px;">
+          <i style="width:8px;height:8px;border-radius:50%;background:${color};display:inline-block;"></i>
+          ${label}
+          ${comparados.length > 1 ? `<button onclick="window.quitarDelComparador('${c.depto}','${c.muni}')" style="background:none;border:none;color:#94a3b8;cursor:pointer;padding:0;">✕</button>` : ""}
+        </span>`;
+      })
+      .join("");
+  }
+
   window.consultarRangoFechas = async () => {
     const ini = document.getElementById("rango-inicio")?.value || "2026-01-01";
     const fin = document.getElementById("rango-fin")?.value || "2026-11-29";
-    const resp = await fetch(`/api/serie/${deptoActivo}/${muniActivo}/rango?inicio=${ini}&fin=${fin}`);
-    if (!resp.ok) return;
-    rangoData = await resp.json();
+    seriesRangoMap = {};
+    await Promise.all(
+      comparados.map(async (c) => {
+        const resp = await fetch(`/api/serie/${c.depto}/${c.muni}/rango?inicio=${ini}&fin=${fin}`);
+        if (resp.ok) {
+          seriesRangoMap[`${c.depto}/${c.muni}`] = await resp.json();
+        }
+      })
+    );
+    renderChips();
     if (tabB1 === "rango") window.redibujarBloque1("rango");
   };
 
@@ -33,18 +81,19 @@
       if (btn) btn.textContent = "▶ Reproducir Rango";
       return;
     }
-    if (!rangoData || rangoData.sin_datos || !rangoData.fechas.length) return;
+    const primera = Object.values(seriesRangoMap).find((s) => s && !s.sin_datos && s.fechas.length);
+    if (!primera) return;
     tabB1 = "rango";
     rangoPlaying = true;
     if (btn) btn.textContent = "⏸ Detener";
 
-    let idx = Math.max(5, Math.floor(rangoData.fechas.length * 0.05));
-    const step = Math.max(1, Math.floor(rangoData.fechas.length / 45));
+    let idx = Math.max(5, Math.floor(primera.fechas.length * 0.05));
+    const step = Math.max(1, Math.floor(primera.fechas.length / 45));
 
     rangoAnimTimer = setInterval(() => {
-      idx = Math.min(rangoData.fechas.length, idx + step);
+      idx = Math.min(primera.fechas.length, idx + step);
       dibujarRangoHasta(idx);
-      if (idx >= rangoData.fechas.length) {
+      if (idx >= primera.fechas.length) {
         clearInterval(rangoAnimTimer);
         rangoPlaying = false;
         if (btn) btn.textContent = "▶ Reproducir Rango";
@@ -53,9 +102,45 @@
   };
 
   function dibujarRangoHasta(limite) {
-    if (!window.Plotly || !rangoData) return;
+    if (!window.Plotly) return;
     const el = document.getElementById("plotly-series");
-    if (rangoData.sin_datos) {
+    const traces = [];
+    let titulo = "Comportamiento Climático por Rango";
+
+    comparados.forEach((c, idx) => {
+      const r = seriesRangoMap[`${c.depto}/${c.muni}`];
+      if (!r || r.sin_datos) return;
+      const color = PALETA[idx % PALETA.length];
+      const f = r.fechas.slice(0, limite);
+      const tmax = r.t_max_c.slice(0, limite);
+      titulo = `Comportamiento Climático (${r.inicio} → ${r.fin})`;
+      traces.push({
+        x: f,
+        y: tmax,
+        name: `${c.muni.replaceAll("_", " ")} (T.Máx)`,
+        type: "scatter",
+        line: { color, width: 2 },
+      });
+      if (comparados.length === 1) {
+        traces.push({
+          x: f,
+          y: r.t_min_c.slice(0, limite),
+          name: "T. Mín (°C)",
+          type: "scatter",
+          line: { color: "#38bdf8", width: 1.8 },
+        });
+        traces.push({
+          x: f,
+          y: r.precipitacion_mm.slice(0, limite),
+          name: "Lluvia (mm)",
+          type: "bar",
+          yaxis: "y2",
+          marker: { color: "rgba(56,189,248,0.4)" },
+        });
+      }
+    });
+
+    if (!traces.length) {
       Plotly.newPlot(el, [], {
         title: "Sin datos para este rango de fechas",
         paper_bgcolor: "rgba(0,0,0,0)",
@@ -64,20 +149,12 @@
       });
       return;
     }
-    const f = rangoData.fechas.slice(0, limite);
-    const tmax = rangoData.t_max_c.slice(0, limite);
-    const tmin = rangoData.t_min_c.slice(0, limite);
-    const prec = rangoData.precipitacion_mm.slice(0, limite);
 
     Plotly.newPlot(
       el,
-      [
-        { x: f, y: tmax, name: "T. Máx (°C)", type: "scatter", line: { color: "#f97316", width: 2 } },
-        { x: f, y: tmin, name: "T. Mín (°C)", type: "scatter", line: { color: "#38bdf8", width: 2 } },
-        { x: f, y: prec, name: "Lluvia (mm)", type: "bar", yaxis: "y2", marker: { color: "rgba(56,189,248,0.45)" } },
-      ],
+      traces,
       {
-        title: `Comportamiento Climático (${rangoData.inicio} → ${rangoData.fin}) — ${muniActivo.replaceAll("_", " ")}`,
+        title: titulo,
         paper_bgcolor: "rgba(0,0,0,0)",
         plot_bgcolor: "rgba(15,23,42,0.5)",
         font: { color: "#e2e8f0" },
@@ -104,7 +181,8 @@
     };
 
     if (tab === "rango") {
-      if (rangoData) dibujarRangoHasta(rangoData.fechas.length);
+      const primera = Object.values(seriesRangoMap)[0];
+      if (primera) dibujarRangoHasta(primera.fechas.length);
       return;
     }
     if (!serieR) return;

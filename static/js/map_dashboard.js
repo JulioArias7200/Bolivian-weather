@@ -229,6 +229,15 @@
     document.getElementById("map-breadcrumb").textContent = "Bolivia (9 Departamentos)";
   };
 
+  window.seleccionarDesdeSelector = (deptoSlug, muniSlug) => {
+    if (!muniSlug) return;
+    document.getElementById("map-breadcrumb").textContent = `${deptoSlug.replaceAll("_", " ")} → ${muniSlug.replaceAll("_", " ")}`;
+    if (window.seleccionarMunicipioAnimacion) {
+      window.seleccionarMunicipioAnimacion(deptoSlug, muniSlug);
+    }
+    window.cargarSerieMunicipio(deptoSlug, muniSlug);
+  };
+
   window.cargarSerieMunicipio = async (deptoSlug, muniSlug) => {
     const resp = await fetch(`/api/serie/${deptoSlug}/${muniSlug}`);
     if (!resp.ok) return;

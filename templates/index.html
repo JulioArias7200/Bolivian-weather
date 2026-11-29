@@ -135,6 +135,7 @@
           <button class="tab" :class="{ 'active': tabB1 === 'modelos' }" @click="tabB1 = 'modelos'; window.redibujarBloque1 && window.redibujarBloque1('modelos')">Comparación Modelos</button>
         </div>
 
+        <div id="comparador-chips" class="muni-pills" style="margin-bottom:8px;"></div>
         <div id="plotly-series" class="chart-box"></div>
 
         <div x-show="tabB1 === 'modelos'" class="metrics-wrap">

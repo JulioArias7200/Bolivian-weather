@@ -1,25 +1,40 @@
-<div class="depto-header">
+<div class="depto-header" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
   <div>
     <h3>{{ resumen_depto.departamento if resumen_depto else depto_slug|replace('_', ' ')|title }}</h3>
     <p class="muted">
       {% if resumen_depto %}
-        {{ resumen_depto.municipios_procesados }} municipio(s) procesado(s) en R ·
+        {{ resumen_depto.municipios_procesados }} municipio(s) procesados en R ·
         T. Máx prom: <strong>{{ resumen_depto.t_max_promedio_actual }} °C</strong> ·
         Pico: <strong>{{ resumen_depto.t_max_pico }} °C</strong>
       {% else %}
-        Sin series procesadas aún para este departamento ({{ munis_catalogo|length }} municipios en catálogo).
+        {{ munis_catalogo|length }} municipios en catálogo.
       {% endif %}
     </p>
   </div>
-</div>
 
-{% if resumen_depto and resumen_depto.municipios %}
-<div class="muni-pills">
-  {% for m in resumen_depto.municipios %}
-  <button class="pill"
-          onclick="window.cargarSerieMunicipio('{{ m.depto_slug }}', '{{ m.muni_slug }}')">
-    {{ m.municipio }} ({{ m.t_max_actual }} °C)
-  </button>
-  {% endfor %}
+  <div class="controls">
+    <select id="select-depto" class="btn"
+            onchange="if(window.htmx){ htmx.ajax('GET', '/partials/depto-panel/' + this.value, '#depto-panel'); }">
+      {% for d in departamentos %}
+      <option value="{{ d.depto_slug }}" {% if d.depto_slug == depto_slug %}selected{% endif %}>
+        {{ d.departamento }}
+      </option>
+      {% endfor %}
+    </select>
+
+    <select id="select-municipio" class="btn"
+            onchange="window.seleccionarDesdeSelector && window.seleccionarDesdeSelector('{{ depto_slug }}', this.value)">
+      {% set lista_m = resumen_depto.municipios if (resumen_depto and resumen_depto.municipios) else munis_catalogo %}
+      {% for m in lista_m %}
+      <option value="{{ m.muni_slug }}">
+        {{ m.municipio }}{% if m.t_max_actual is defined and m.t_max_actual is not none %} ({{ m.t_max_actual }} °C){% endif %}
+      </option>
+      {% endfor %}
+    </select>
+
+    <button class="btn btn-active"
+            onclick="window.agregarAlComparador && window.agregarAlComparador('{{ depto_slug }}', document.getElementById('select-municipio').value)">
+      + Comparar en Rango
+    </button>
+  </div>
 </div>
-{% endif %}
